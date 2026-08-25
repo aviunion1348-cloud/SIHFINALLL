@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M03 · Adaptive Intersection — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="m03" data-video="assets/video/m03.mp4" data-ambient="vision">
+
+<section class="hero" style="min-height:60vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">M03 · Module 03 / 05</span></div>
+    <h1>Adaptive Intersection, <span class="text-shine">made for India</span></h1>
+    <p class="sub">
+      A classifier fine-tuned on Jaipur reality — cow, camel cart, tractor
+      trolley, auto, e-rickshaw, helmetless rider, standing water — running at
+      <b>60 ms/frame on the device</b>. The approach strobe fires 300 m out,
+      before the rider has to swerve. No video ever leaves the node.
+    </p>
+    <div class="cta-row">
+      <button class="btn btn-primary btn-lg" data-demo="m03">▶ Play demo — narrated replay</button>
+      <a class="btn btn-ghost btn-lg" href="#live">Run the live mechanism</a>
+    </div>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap">
+    <div class="grid g2 mod-hero" style="margin-bottom:60px">
+      <div class="incident section-reveal">
+        <div class="when">2 Jan 2025 · 06:05 · Jagatpura approach</div>
+        <h3>The cow in the headlight glare</h3>
+        <p>
+          A cow froze in the fast lane just after six, in the direct
+          headlight glare. A container truck braked hard; the rider behind
+          could not stop in time. He survived with a
+          <b style="color:#fff">permanent spinal injury</b>.
+        </p>
+        <div class="src">Source: Times of India Jaipur · team case file R11</div>
+      </div>
+      <div class="glass section-reveal" style="padding:28px">
+        <div class="label-cap red" style="margin-bottom:14px">Why Western models fail here</div>
+        <p style="font-size:14.5px;color:var(--txt-2)">
+          Off-the-shelf traffic models are trained on cars, buses and bicycles.
+          Their top classes have never seen a <b style="color:#fff">nilgai</b>.
+          SANJAYA's model is a fine-tuned INT8 network on
+          <b style="color:#fff">14,000 Jaipur-collected frames</b> (with
+          permissions and a DPI-compliant pipeline), retrained per season.
+          The output is a detection and a light — never a stored video.
+        </p>
+        <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag cyan">INT8 · 60 ms/frame</span>
+          <span class="tag cyan">8 India-specific classes</span>
+          <span class="tag red">zero video retention</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps section-reveal" style="margin-bottom:60px">
+      <div class="step"><div class="n">1</div><div><h4>See what India actually has</h4><p>Classes: cow, nilgai, camel cart, tractor trolley, auto/e-rickshaw, two-wheeler (helmeted/helmetless), standing water, construction zone. Each maps to a concrete actuator action, not just an alert.</p><div class="meta"><span class="tag">14,000-frame fine-tune set</span></div></div></div>
+      <div class="step"><div class="n">2</div><div><h4>Classify at the edge</h4><p>INT8 quantised net on a Jetson-class board: 60 ms/frame. No cloud round-trip, no 4G dependency — the node works through a full monsoon blackout.</p><div class="meta"><span class="tag cyan">edge-only inference</span></div></div></div>
+      <div class="step"><div class="n">3</div><div><h4>Act early, act loud</h4><p>A cow in the fast lane → red strobe + 400 Hz horn 300 m out, Hindi + English PA "गाय, दायां लेन खाली करें". A rider brakes straight; nobody swerves. A standing-water sheet → approach signage + speed advisory.</p><div class="meta"><span class="tag">approach distance 300 m</span></div></div></div>
+      <div class="step"><div class="n">4</div><div><h4>Forget by design</h4><p>Frames are processed and dropped in the same cycle. No video store, no facial recognition, no ANPR, no cloud upload of imagery. This is a hard constraint, written into the privacy terms.</p><div class="meta"><span class="tag red">see T&amp;C § Privacy</span></div></div></div>
+    </div>
+
+    <div id="live">
+      <div class="section-title section-reveal">
+        <span class="idx">LIVE</span>
+        <h2>Run the pipeline yourself</h2>
+        <span class="note">synthetic frames, real pipeline shape</span>
+      </div>
+      <div class="sim-frame section-reveal" data-sim="vision">
+        <div class="bar-top">
+          <span class="ttl">M03 · edge vision · Jagatpura approach (synthetic frames)</span>
+          <div class="st"><span class="live-pill" data-live-pill><span class="dot"></span>PIPELINE</span></div>
+        </div>
+        <div class="sim-canvas-wrap"><canvas height="380"></canvas></div>
+        <div class="sim-ctl">
+          <button class="btn btn-primary btn-sm" data-ctl="storm">Inject traffic burst</button>
+          <button class="btn btn-ghost btn-sm" data-ctl="monsoon">Monsoon exposure test</button>
+          <span class="label-cap" style="margin-left:auto;align-self:center">frames are synthetic; class set, latency and actuator logic are real</span>
+        </div>
+        <div class="sim-log"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="grid g3 section-reveal">
+      <div class="stat"><div class="v">60 ms</div><div class="k">per frame, INT8 on-device — 16× faster than the decision window needs</div></div>
+      <div class="stat"><div class="v">201</div><div class="k">Jaipur pedestrian deaths 2023, 3rd worst in India [S3] — the class this model protects</div></div>
+      <div class="stat"><div class="v">0</div><div class="k">frames retained. No ANPR. No facial recognition. Ever.</div></div>
+    </div>
+    <div class="note-box section-reveal" style="margin-top:26px">
+      <b>Honesty note</b>
+      The 14,000-frame fine-tune set and the INT8 model are part of the pilot
+      build plan with a documented collection pipeline (permissions + DPI
+      compliance). The live mechanism above runs the real pipeline shape —
+      real class set, real actuator mapping, real timing budget — on synthetic
+      frames, because the pilot camera is not yet mounted.
+    </div>
+  </div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script src="js/demo-player.js"></script>
+<script src="js/sims.js"></script>
+<script>
+document.querySelector("[data-demo=m03]").addEventListener("click", () => window.openDemo("m03"));
+</script>
+</body>
+</html>

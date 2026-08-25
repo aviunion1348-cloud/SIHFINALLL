@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:;">
+<title>SANJAYA · Deployment — how we do it all over Jaipur</title>
+<style>
+:root {
+  --bg:#060a13; --bg2:#0a1020; --panel:#0d1526; --line:#1c2942;
+  --ink:#dce6f5; --dim:#7d8db0; --amber:#f5b942; --teal:#35d0ba;
+  --red:#ff6b6b; --green:#5ad48a;
+  --mono:"SFMono-Regular",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --sans:-apple-system,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--amber);text-transform:uppercase}
+h1{font-size:clamp(30px,4.6vw,52px);margin:12px 0 10px;letter-spacing:-.015em;line-height:1.12}
+h2{font-size:28px;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 8px}
+.dim{color:var(--dim)}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.hero{position:relative;padding:72px 0 30px;overflow:hidden}
+#mapwrap{position:relative;margin-top:30px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(1200px 700px at 50% 30%, #0b1426 0%, #070c17 70%);overflow:hidden}
+#mesh{display:block;width:100%;height:560px}
+.legend{position:absolute;left:16px;bottom:14px;display:flex;gap:14px;font-family:var(--mono);font-size:11px;color:var(--dim);flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.phasetabs{position:absolute;right:16px;top:14px;display:flex;gap:6px}
+.phasetabs button{background:rgba(13,21,38,.85);border:1px solid var(--line);color:var(--dim);font-family:var(--mono);font-size:11px;padding:7px 12px;border-radius:8px;cursor:pointer;letter-spacing:.06em}
+.phasetabs button.active{border-color:var(--amber);color:var(--amber)}
+#livecount{position:absolute;left:16px;top:14px;font-family:var(--mono);font-size:12px;color:var(--teal);background:rgba(13,21,38,.85);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+section{padding:64px 0}
+section .sub{max-width:760px;color:var(--dim);margin-top:6px}
+.grid{display:grid;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+.phasecard{position:relative;overflow:hidden}
+.phasecard .pnum{font-family:var(--mono);font-size:11px;letter-spacing:.25em;color:var(--amber)}
+.phasecard .when{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:2px}
+.phasecard .big{font-family:var(--mono);font-size:30px;color:var(--ink);margin:12px 0 2px}
+.phasecard .big small{font-size:13px;color:var(--dim)}
+.phasecard p{color:var(--dim);font-size:13.5px;margin:10px 0 0}
+.phasecard ul{margin:12px 0 0;padding-left:18px;color:var(--dim);font-size:13.5px}
+.phasecard li{margin:5px 0}
+.phasecard li b{color:var(--ink);font-weight:600}
+.phasecard .fund{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--dim)}
+.phasecard .fund b{color:var(--amber);font-family:var(--mono);font-size:11px;letter-spacing:.1em}
+#gantt{display:block;width:100%;height:240px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-weight:600;padding:10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid rgba(28,41,66,.6);vertical-align:top;font-size:13.5px;line-height:1.55}
+tr:hover td{background:rgba(53,208,186,.03)}
+.mono{font-family:var(--mono)}
+.amber{color:var(--amber)} .teal{color:var(--teal)} .green{color:var(--green)} .red{color:var(--red)}
+.tag{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--dim)}
+.tag.g{color:var(--green);border-color:rgba(90,212,138,.4)}
+.tag.a{color:var(--amber);border-color:rgba(245,185,66,.4)}
+.tag.t{color:var(--teal);border-color:rgba(53,208,186,.4)}
+.honest{background:#101a2e;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;padding:16px 20px;color:var(--dim);line-height:1.65;max-width:900px}
+.honest b{color:var(--ink)}
+.cutaway{display:grid;grid-template-columns:minmax(320px,560px) 1fr;gap:30px;align-items:start}
+.cutaway svg{width:100%;height:auto;display:block}
+.bom td:last-child{font-family:var(--mono);text-align:right;white-space:nowrap}
+.bom tr.total td{border-top:2px solid var(--line);color:var(--amber);font-weight:700;font-family:var(--mono)}
+footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--dim);font-size:12.5px;line-height:1.8}
+@media(max-width:900px){.cutaway{grid-template-columns:1fr}#mesh{height:420px}}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<video id="bgvid" autoplay muted loop playsinline aria-hidden="true"
+  style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:saturate(.85) brightness(.5) contrast(1.06);pointer-events:none">
+  <source src="assets/video/deployment.mp4" type="video/mp4">
+</video>
+<div style="position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(6,10,19,.86) 0%,rgba(6,10,19,.6) 38%,rgba(6,10,19,.9) 72%,#060a13 100%)"></div>
+<div class="wrap" style="position:relative;z-index:2">
+
+<header class="hero">
+  <div class="kicker">SANJAYA · Deployment · Jaipur</div>
+  <h1>The mesh doesn't get rolled out.<br>It <span style="color:var(--teal)">grows</span> — sector by sector, phase by phase.</h1>
+  <p class="sub dim" style="max-width:760px">Below is the real geometry the engine runs on today — all 142 nodes, all 8 arterials,
+  all 7 gateways of the pilot graph — with a live simulation of the spread. Watch the wave: every node lights only when its
+  neighbours can relay to it, which is exactly the go/no-go test of every deployment phase. A sector that can't hear its
+  neighbours doesn't switch on. That rule is what makes a city-wide failure structurally impossible.</p>
+
+  <div id="mapwrap">
+    <canvas id="mesh"></canvas>
+    <div id="livecount">— nodes online</div>
+    <div class="phasetabs">
+      <button class="active" data-phase="1">PHASE 1 · 142</button>
+      <button data-phase="2">PHASE 2 · 600</button>
+      <button data-phase="3">PHASE 3 · 1,400</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:#35d0ba"></i>node online</span>
+      <span><i style="background:#f5b942"></i>gateway</span>
+      <span><i style="background:#2a3a5c"></i>planned node</span>
+      <span><i style="background:#131d33"></i>arterial</span>
+    </div>
+  </div>
+</header>
+
+<section id="phases">
+  <div class="kicker">The plan</div>
+  <h2>Four phases. Each one earns the next.</h2>
+  <p class="sub">No phase is funded on a promise. Phase N+1 unlocks only when Phase N publishes its measured delta
+  (crash count and severity on covered intersections vs matched uncovered ones). The city sees the numbers before it spends the next rupee.</p>
+
+  <div class="grid" style="grid-template-columns:repeat(2,1fr);margin-top:26px">
+    <div class="card phasecard">
+      <div class="pnum">PHASE 0 · PROOF</div>
+      <div class="when">Months 0–3 · 2026 Q3–Q4</div>
+      <div class="big">12 nodes <small>· 1 sector · Jhotwara ring stretch</small></div>
+      <p>One street, one sector, twelve poles. The engine runs live on it: a real crash simulation triggers a real corridor,
+      a real lock, a real log entry. The city and the funders watch the <em>same</em> dashboard the operator uses.</p>
+      <ul>
+        <li><b>Go/no-go:</b> 30-day uptime ≥ 99.5% on the sector · 3 ring consensus cycles/day with zero unexplained refusals.</li>
+        <li><b>Artifacts:</b> signed log export + the 40-test backend suite re-run against the field binary.</li>
+      </ul>
+      <div class="fund"><b>FUNDED BY</b> SISFS grant ₹20 L + SIH 2025 corporate host · lab equipment from the prototype BOM</div>
+    </div>
+    <div class="card phasecard">
+      <div class="pnum">PHASE 1 · THE 142</div>
+      <div class="when">Months 3–9 · 2026 Q4–2027 Q2</div>
+      <div class="big">142 nodes <small>· 6 sectors · 8 gateways · all 8 arterials</small></div>
+      <p>The graph you can already run in this repo becomes physical. Ring Road's 88 nodes, the Ajmer/Sikar/JLND Delhi/Agra/Tank
+      corridors, seven sector gateways with 4G uplinks. This is the pilot the funding applications point at.</p>
+      <ul>
+        <li><b>Go/no-go:</b> measured crash delta on covered intersections · mesh failover ≤ 1.8 s in 100 forced-node-out tests · log integrity 100% over 90 days.</li>
+        <li><b>Artifacts:</b> the published delta report (covered vs matched uncovered), the RF survey, the permit file.</li>
+      </ul>
+      <div class="fund"><b>FUNDED BY</b> SISFS debt ₹50 L (hardware) + JSCL Smart City Mission (ITMS integration) · WB corridor design study</div>
+    </div>
+    <div class="card phasecard">
+      <div class="pnum">PHASE 2 · THE ARTERIALS</div>
+      <div class="when">Months 9–21 · 2027 Q2–2028 Q2</div>
+      <div class="big">600 nodes <small>· 24 sectors · corridor ITS layer</small></div>
+      <p>Every arterial gets a dense node spacing; the 250 km high-risk corridors named in the World Bank Rajasthan project
+  (Jaipur is one of the two named cities) run with SANJAYA as their digital traffic layer — exactly the
+  "digital systems for road-safety enforcement and traffic management" the project's documents specify.</p>
+      <ul>
+        <li><b>Go/no-go:</b> corridor crash-severity delta sustained 2 quarters · performance-based KPIs (the WB's "Road-as-a-Service" model) met for 2 consecutive quarters.</li>
+        <li><b>Artifacts:</b> KPI dashboard, insurance-verified loss data, the city's own audit of the signed log.</li>
+      </ul>
+      <div class="fund"><b>FUNDED BY</b> World Bank Rajasthan project (IBRD $225 M + ~$295 M PPP) corridor envelope + JSCL ITMS programme</div>
+    </div>
+    <div class="card phasecard">
+      <div class="pnum">PHASE 3 · THE CITY</div>
+      <div class="when">Months 21–39 · 2028 Q2–2029 Q3</div>
+      <div class="big">1,400 nodes <small>· 56 sectors · full-city mesh</small></div>
+      <p>The remaining ring sectors and the suburban connectors. By now the maintenance model is proven, the vendor pool is
+  qualified, and the city can run a sector with zero SANJAYA staff — which is the whole point of the design.</p>
+      <ul>
+        <li><b>Go/no-go:</b> maintenance cost per node under the published BOM ceiling · city staff certified on the ops runbook.</li>
+        <li><b>Artifacts:</b> the city-wide baseline report; the replication kit for other cities (the product).</li>
+      </ul>
+      <div class="fund"><b>FUNDED BY</b> WB corridor envelope (citywide ITS tranche) + JSCL programme + JSCL-as-PMC for the 6 state eco cities (₹50–80 Cr each)</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:26px">
+    <div class="grid" style="grid-template-columns:1fr;align-items:center">
+      <canvas id="gantt"></canvas>
+    </div>
+    <p class="dim" style="font-size:12.5px;margin:10px 0 0">Phases overlap by design — Phase N+1's procurement starts while N measures.
+    Diamonds are the published go/no-go gates. Nothing downstream of a gate ships until the gate's report is public.</p>
+  </div>
+</section>
+
+<section id="node">
+  <div class="kicker">The unit</div>
+  <h2>One pole. One sector's worth of autonomy.</h2>
+  <p class="sub">Everything a sector needs to keep running with the WAN dark sits on this pole: sensing (camera + induction loop +
+  PA), actuation (signal interface), compute (RISC SoC), radio (LoRa 868 + 4G at gateways) and power (120 W solar + 12 h LiFePO₄).
+  The cutaway is to scale with the BOM that prices it.</p>
+  <div class="cutaway" style="margin-top:26px">
+    <svg viewBox="0 0 560 620" role="img" aria-label="Exploded cutaway of the SANJAYA node unit">
+      <defs>
+        <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#16233c"/><stop offset=".5" stop-color="#233757"/><stop offset="1" stop-color="#111c30"/>
+        </linearGradient>
+        <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0e2233"/><stop offset="1" stop-color="#081420"/>
+        </linearGradient>
+        <radialGradient id="lens" cx=".4" cy=".35" r=".8">
+          <stop offset="0" stop-color="#7fd8ff"/><stop offset=".4" stop-color="#1d5f8a"/><stop offset="1" stop-color="#06121c"/>
+        </radialGradient>
+        <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#12233f"/><stop offset="1" stop-color="#0a1526"/>
+        </linearGradient>
+      </defs>
+      <!-- pole -->
+      <rect x="262" y="60" width="36" height="560" rx="6" fill="url(#metal)" stroke="#2c405f"/>
+      <text x="280" y="50" text-anchor="middle" fill="#7d8db0" font-family="monospace" font-size="11">POLE (existing streetlight, 6 m)</text>
+      <!-- solar panel -->
+      <g transform="rotate(-18 280 130)">
+        <rect x="190" y="100" width="180" height="60" rx="4" fill="url(#panel)" stroke="#2c405f"/>
+        <g stroke="#1c2f4d"><line x1="220" y1="100" x2="220" y2="160"/><line x1="250" y1="100" x2="250" y2="160"/><line x1="280" y1="100" x2="280" y2="160"/><line x1="310" y1="100" x2="310" y2="160"/><line x1="340" y1="100" x2="340" y2="160"/><line x1="190" y1="130" x2="370" y2="130"/></g>
+      </g>
+      <text x="130" y="96" fill="#f5b942" font-family="monospace" font-size="11">120 W SOLAR</text>
+      <line x1="196" y1="104" x2="152" y2="98" stroke="#f5b942" stroke-width=".6" stroke-dasharray="3 3"/>
+      <!-- enclosure -->
+      <rect x="220" y="190" width="120" height="200" rx="10" fill="#0d1728" stroke="#2c405f" stroke-width="1.5"/>
+      <rect x="228" y="198" width="104" height="184" rx="7" fill="none" stroke="#1c2f4d" stroke-dasharray="4 4"/>
+      <text x="352" y="200" fill="#f5b942" font-family="monospace" font-size="11">IP65 ENCLOSURE</text>
+      <line x1="344" y1="204" x2="342" y2="204" stroke="#f5b942" stroke-width=".6"/>
+      <!-- camera -->
+      <g transform="rotate(-14 280 236)">
+        <rect x="252" y="220" width="56" height="32" rx="6" fill="#101d33" stroke="#2c405f"/>
+        <circle cx="308" cy="236" r="12" fill="url(#lens)" stroke="#3a5a86"/>
+      </g>
+      <text x="352" y="240" fill="#35d0ba" font-family="monospace" font-size="11">CAMERA (detection only, no retention)</text>
+      <!-- loop reader box -->
+      <rect x="236" y="268" width="88" height="30" rx="4" fill="#0b1526" stroke="#2c405f"/>
+      <text x="238" y="288" fill="#7d8db0" font-family="monospace" font-size="9">LOOP READER</text>
+      <text x="352" y="284" fill="#35d0ba" font-family="monospace" font-size="11">INDUCTION LOOP (in pavement)</text>
+      <line x1="344" y1="284" x2="326" y2="284" stroke="#35d0ba" stroke-width=".6" stroke-dasharray="3 3"/>
+      <!-- SoC board -->
+      <rect x="236" y="308" width="88" height="44" rx="4" fill="#0e2a26" stroke="#1d4d44"/>
+      <rect x="248" y="318" width="24" height="24" rx="2" fill="#123a33" stroke="#2a7a6a"/>
+      <rect x="282" y="318" width="16" height="16" rx="2" fill="#123a33" stroke="#2a7a6a"/>
+      <rect x="302" y="318" width="14" height="16" rx="2" fill="#123a33" stroke="#2a7a6a"/>
+      <text x="248" y="352" fill="#7d8db0" font-family="monospace" font-size="9">SoC + HSM slot</text>
+      <text x="352" y="330" fill="#35d0ba" font-family="monospace" font-size="11">RISC SoC · ed25519 key in HSM slot</text>
+      <!-- radio -->
+      <rect x="236" y="362" width="88" height="24" rx="4" fill="#101d33" stroke="#2c405f"/>
+      <path d="M246 378 a10 10 0 0 1 20 0 M250 378 a6 6 0 0 1 12 0" stroke="#35d0ba" fill="none" stroke-width="1"/>
+      <text x="268" y="379" fill="#7d8db0" font-family="monospace" font-size="9">LoRa 868</text>
+      <text x="352" y="380" fill="#35d0ba" font-family="monospace" font-size="11">LoRa 868 (sector mesh) + 4G at gateways</text>
+      <!-- battery -->
+      <rect x="236" y="396" width="88" height="72" rx="5" fill="#1a2338" stroke="#2c405f"/>
+      <g fill="#f5b942" opacity=".8"><rect x="244" y="406" width="14" height="52" rx="2"/><rect x="262" y="406" width="14" height="52" rx="2"/><rect x="280" y="406" width="14" height="52" rx="2"/><rect x="298" y="406" width="14" height="52" rx="2"/></g>
+      <text x="238" y="434" fill="#0a1020" font-family="monospace" font-size="9" font-weight="bold">12 h</text>
+      <text x="352" y="436" fill="#f5b942" font-family="monospace" font-size="11">LiFePO₄ 12 h + BMS + dual-charge (grid/solar)</text>
+      <!-- PA -->
+      <g transform="translate(280 490)">
+        <circle r="26" fill="#0d1728" stroke="#2c405f"/>
+        <circle r="18" fill="none" stroke="#2c405f"/><circle r="10" fill="none" stroke="#2c405f"/>
+        <circle r="4" fill="#35d0ba"/>
+      </g>
+      <text x="352" y="494" fill="#35d0ba" font-family="monospace" font-size="11">PA + strobe (signed-command only)</text>
+      <!-- loop in road -->
+      <rect x="180" y="600" width="200" height="8" rx="2" fill="#131d33"/>
+      <path d="M200 598 h160 v14 h-160 z" fill="none" stroke="#35d0ba" stroke-width="1.2" stroke-dasharray="5 3"/>
+      <text x="392" y="608" fill="#7d8db0" font-family="monospace" font-size="10">pavement loop coil (existing cable trench where available)</text>
+      <!-- tamper -->
+      <circle cx="280" cy="196" r="4" fill="#ff6b6b"/>
+      <text x="352" y="222" fill="#ff6b6b" font-family="monospace" font-size="10">tamper contact (pilot-build)</text>
+    </svg>
+    <div>
+      <h3>Bill of materials, per node <span class="dim" style="font-weight:400;font-size:13px">(engineering estimate, architecture.md §2)</span></h3>
+      <table class="bom">
+        <tr><td>RISC SoC + LoRa 868 module + HSM slot</td><td>₹18,000</td></tr>
+        <tr><td>Detection camera (no retention path)</td><td>₹9,000</td></tr>
+        <tr><td>Induction loop reader + coil</td><td>₹12,000</td></tr>
+        <tr><td>PA / strobe + signal phase interface</td><td>₹6,000</td></tr>
+        <tr><td>120 W solar panel + mounting</td><td>₹14,000</td></tr>
+        <tr><td>LiFePO₄ 12 h pack + BMS + charge controller</td><td>₹16,000</td></tr>
+        <tr><td>IP65 enclosure + pole hardware + install labour</td><td>₹10,000</td></tr>
+        <tr class="total"><td>Per node, installed</td><td>≈ ₹85,000</td></tr>
+      </table>
+      <p class="dim" style="font-size:13px;margin-top:14px">The number that matters is the <b style="color:var(--ink)">installed</b> one:
+      sensing, actuation, compute, radio and a day of autonomy on a single pole, with no trench, no fibre, no central dependency.
+      Before the Phase 1 tender this BOM gets re-priced with two qualified vendors and the variance is published — the estimate
+      is an estimate, and we say so.</p>
+    </div>
+  </div>
+</section>
+
+<section id="cost">
+  <div class="kicker">Cost</div>
+  <h2>What it costs, phase by phase.</h2>
+  <p class="sub">No hidden "control room" line item — that's the point. The central control room in a conventional TMC is the
+  most expensive room in the building; here the "room" is 142 solar poles and a 4-node engine cluster that rents less than a
+  streetlight's electricity bill.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:26px;align-items:start">
+    <div class="card">
+      <table>
+        <thead><tr><th>Phase</th><th>Nodes</th><th>Hardware</th><th>Install + gateways</th><th>Total</th></tr></thead>
+        <tbody>
+          <tr><td>0 · Proof</td><td class="mono">12</td><td class="mono">₹10.2 L</td><td class="mono">₹7.8 L</td><td class="mono amber">₹18.0 L</td></tr>
+          <tr><td>1 · The 142</td><td class="mono">142</td><td class="mono">₹1.21 Cr</td><td class="mono">₹29 L</td><td class="mono amber">₹2.50 Cr</td></tr>
+          <tr><td>2 · Arterials</td><td class="mono">600</td><td class="mono">₹5.10 Cr</td><td class="mono">₹1.40 Cr</td><td class="mono amber">₹6.50 Cr</td></tr>
+          <tr><td>3 · Citywide</td><td class="mono">1,400</td><td class="mono">₹11.9 Cr</td><td class="mono">₹1.2 Cr</td><td class="mono amber">₹13.1 Cr</td></tr>
+          <tr><td colspan="4" style="color:var(--dim)">Full programme (39 months)</td><td class="mono green">≈ ₹33 Cr <span class="dim">(~$4.0 M)</span></td></tr>
+        </tbody>
+      </table>
+      <p class="dim" style="font-size:12.5px;margin-top:12px">Ongoing: maintenance ≈ ₹900/node/month (panel wash, battery watch, 2% spare pool) —
+      covered by the WB's performance-based "Road-as-a-Service" envelope from Phase 2 on.</p>
+    </div>
+    <div class="card">
+      <h3>Why it's cheap against a central TMC</h3>
+      <table>
+        <tbody>
+          <tr><td>Central camera + fibre + control room</td><td class="dim">₹5–10 L <b style="color:var(--ink)">per camera</b> plus the room</td></tr>
+          <tr><td>Central dependency</td><td class="dim">the room dies, the city is blind</td></tr>
+          <tr><td>Operator model</td><td class="dim">24×7 human shifts at the room</td></tr>
+          <tr><td>SANJAYA node (all-in)</td><td class="teal">₹85,000 per node, solar, self-operating</td></tr>
+          <tr><td>Failure model</td><td class="teal">one silent pole, sector continues, no city-wide dark moment</td></tr>
+        </tbody>
+      </table>
+      <p class="dim" style="font-size:12.5px;margin-top:12px">ROI honesty: India's road-crash cost runs at ~3.14% of GDP (MoRTH, 2023).
+      We do <b style="color:var(--ink)">not</b> publish a city-wide ROI number — anyone who does, pre-pilot, is selling.
+      Phase 1 publishes a measured delta (covered vs matched-uncovered intersections) and the programme scales on that evidence, not on a spreadsheet.</p>
+    </div>
+  </div>
+</section>
+
+<section id="funding">
+  <div class="kicker">Funding</div>
+  <h2>Which fund funds which phase, and how much.</h2>
+  <p class="sub">All four are real, current programmes with published terms (sources linked). The mapping below is our application
+  strategy — what we would ask each fund for, and the terms they actually publish.</p>
+  <div class="card" style="margin-top:26px">
+    <table>
+      <thead><tr><th>Fund</th><th>Instrument (published)</th><th>Where it lands</th><th>How much we'd take</th><th>Terms that fit us</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>SISFS</b><br><span class="dim" style="font-size:12px">DPIIT, GoI</span></td>
+          <td>Grant up to <b class="amber">₹20 L</b> (PoC/prototype, milestone tranches) + debt/convertible up to <b class="amber">₹50 L</b> (market entry, ≤5 yr, 12-mo moratorium)</td>
+          <td>Phase 0 + Phase 1 hardware</td>
+          <td class="mono">₹70 L</td>
+          <td class="dim">DPIIT-recognised, &lt;2 yrs old, ≥51% Indian promoters, ≤₹10 L prior govt support — all true at incorporation; rolling applications</td>
+        </tr>
+        <tr>
+          <td><b>JSCL</b> · Jaipur Smart City Mission<br><span class="dim" style="font-size:12px">SPV, ₹2,400 Cr programme</span></td>
+          <td>ITMS / smart-roads bundle (synchronised signals, cameras/VMS, smart roads) from the Smart City Mission programme; JSCL is already acting as PMC for 6 state eco cities (₹50–80 Cr each)</td>
+          <td>Phase 1 integration + Phase 2 arterial signals</td>
+          <td class="mono">₹15–25 Cr</td>
+          <td class="dim">The SPV is active and funded; SANJAYA is the sensor+actuation layer under the ITMS it has already planned — an integration, not a new project</td>
+        </tr>
+        <tr>
+          <td><b>World Bank — Rajasthan</b><br><span class="dim" style="font-size:12px">Project approved Apr 2026</span></td>
+          <td>IBRD <b class="amber">$225 M</b> (35-yr, 5-yr grace — India's first Step-Up loan) + ~<b class="amber">$295 M</b> private capital via PPP; 250 km high-risk corridors, Jaipur named, "digital systems for road-safety enforcement and traffic management"</td>
+          <td>Phase 2 + Phase 3 corridor ITS layer</td>
+          <td class="mono">₹15–20 Cr corridor tranche</td>
+          <td class="dim">Performance-based "Road-as-a-Service" model — our KPI-gated phases are exactly the delivery shape the loan was written for</td>
+        </tr>
+        <tr>
+          <td><b>SIH 2025</b><br><span class="dim" style="font-size:12px">Startup India, corporate hosts</span></td>
+          <td>Corporate host sponsorship (non-dilutive)</td>
+          <td>Phase 0 lab</td>
+          <td class="mono">modest, TBD</td>
+          <td class="dim">kept deliberately small — the sponsorship validates the demo, it doesn't fund the mesh</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <span class="tag g">SISFS corpus ₹945 Cr</span>
+      <span class="tag a">WB &gt;3M beneficiaries</span>
+      <span class="tag t">JSCL: ITMS already in the plan</span>
+      <span class="tag">Sources: worldbank.org · DPIIT/SISFS · TOI 29-Oct-2025 · jaipurmc.org</span>
+    </div>
+  </div>
+  <div class="honest" style="margin-top:22px"><b>Honesty note.</b> The amounts in "how much we'd take" are our ask, sized to the phase BOM above —
+  not published allocations. The WB project's Jaipur corridors, JSCL's ITMS plan and SISFS's terms are the published facts;
+  the rest is our plan against those facts. When an application is filed, this table gets a status column and a filing date.</div>
+</section>
+
+<section id="how">
+  <div class="kicker">Execution</div>
+  <h2>How a pole actually goes up.</h2>
+  <div class="grid" style="grid-template-columns:repeat(4,1fr);margin-top:24px">
+    <div class="card"><div class="pnum">DAY 0</div><h3 style="margin-top:10px">Survey</h3><p class="dim" style="font-size:13px">Pole class, height, line separation, sun path, RF floor (868 MHz), loop-trench availability. One form, signed by the crew.</p></div>
+    <div class="card"><div class="pnum">DAY 1</div><h3 style="margin-top:10px">Mount</h3><p class="dim" style="font-size:13px">Enclosure + panel + PA. Existing streetlight pole — no new concrete, no new trench where a loop cable runs.</p></div>
+    <div class="card"><div class="pnum">DAY 2</div><h3 style="margin-top:10px">Commission</h3><p class="dim" style="font-size:13px">Identity ceremony (signature round-trip), FOV check, first-detection test, beat-seq seeded. No go-live without a green round-trip.</p></div>
+    <div class="card"><div class="pnum">DAY 3+</div><h3 style="margin-top:10px">Prove</h3><p class="dim" style="font-size:13px">Node joins its sector, runs 72 h in shadow mode (detects, never acts), then the sector vote brings it live. 30-day go/no-go window.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="padding:0">
+    SANJAYA · v10 deployment plan · 2026-08-25.
+    Geometry embedded above is the live engine graph (142 nodes, 8 arterials, 7 gateways).
+    <a href="loophole-ledger.html">Loophole ledger (500 entries)</a> ·
+    <a href="architecture.html">Architecture</a> ·
+    <a href="test-results.html">Backend tests</a> ·
+    <a href="../index.html">Home</a>
+  </div>
+</footer>
+</div>
+
+<script>
+// ---- real geometry from data/jaipur-nodes.json ------------------------------
+var ARTERIALS = {
+  RING: [[420,177],[440,174],[460,171],[480,168],[500,165],[520,166],[540,167],[560,168],[580,169],[600,170],[617,185],[633,200],[650,215],[667,230],[683,245],[700,260],[711,280],[722,300],[734,320],[745,340],[746,362],[747,383],[748,405],[748,427],[749,448],[750,470],[745,492],[740,513],[735,535],[730,557],[725,578],[720,600],[710,619],[700,637],[690,656],[680,674],[670,693],[660,711],[650,730],[632,740],[613,750],[595,760],[577,770],[558,780],[540,790],[518,791],[496,792],[474,793],[452,794],[430,795],[410,785],[390,775],[370,765],[350,755],[330,745],[318,728],[305,710],[292,692],[280,675],[268,658],[255,640],[252,620],[248,600],[245,580],[242,560],[238,540],[235,520],[237,499],[238,478],[240,458],[242,437],[243,416],[245,395],[253,374],[262,353],[270,332],[278,312],[287,291],[295,270],[309,254],[322,238],[336,221],[350,205],[367,197],[372,194],[378,191],[394,183],[400,180]],
+  AJM: [[485,745],[470,700],[458,660],[445,620],[432,580],[420,540],[408,498],[395,455],[378,412],[360,370],[330,325],[300,280]],
+  SIK: [[725,175],[680,220],[635,260],[590,300],[545,340],[500,380],[460,415],[420,450],[385,480],[350,510]],
+  JLN: [[745,435],[700,440],[655,444],[565,450],[520,452],[475,454],[385,458],[340,462],[295,466],[250,470]],
+  DEL: [[505,455],[540,455],[575,454],[610,452],[645,451],[680,450],[715,449],[772,448],[795,447]],
+  AGR: [[502,815],[505,840],[508,865],[510,890],[512,915],[515,940]],
+  TNK: [[428,820],[425,845],[422,870],[420,895],[418,920],[415,945]],
+  MIR: [[462,429]]
+};
+var GATEWAYS = [[520,166],[722,300],[730,557],[595,760],[350,755],[238,540],[287,291]];
+var OLD_CITY = [500, 455];
+
+// ---- mesh spread simulation --------------------------------------------------
+(function () {
+  var cv = document.getElementById('mesh');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W, H, S, OX, OY;
+  var phase = 1;
+  var t0 = null, startAt = 0;
+
+  // phase 2/3 ghost extensions along arterials (procedural, clearly "planned")
+  function ghosts() {
+    var g = [];
+    function ext(pts, n, dir, spread) {
+      for (var i = 0; i < n; i++) {
+        var f = 1 + 0.09 * (i + 1);
+        var x = pts[0][0] + (pts[pts.length-1][0]-pts[0][0]) * dir * f;
+        var y = pts[0][1] + (pts[pts.length-1][1]-pts[0][1]) * dir * f;
+        x += (Math.sin(i*7.3) * spread); y += (Math.cos(i*5.1) * spread);
+        g.push([x, y]);
+      }
+    }
+    ext(ARTERIALS.AJM, 14, 1, 26); ext(ARTERIALS.SIK, 12, -1, 26); ext(ARTERIALS.JLN, 12, 1, 26);
+    ext(ARTERIALS.DEL, 14, 1, 26); ext(ARTERIALS.AGR, 10, 1, 26); ext(ARTERIALS.TNK, 10, 1, 26);
+    // ring expansion band (phase 3)
+    for (var a = 0; a < 60; a++) {
+      var ang = a / 60 * Math.PI * 2;
+      g.push([500 + Math.cos(ang) * 420 + Math.sin(a*3)*14, 455 + Math.sin(ang) * 400 + Math.cos(a*2.7)*14]);
+    }
+    return g;
+  }
+  var GHOST2 = ghosts().slice(0, 76);   // arterials
+  var GHOST3 = ghosts().slice(0, 76).concat(ghosts().slice(76));
+
+  function resize() {
+    var r = cv.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    W = r.width; H = r.height;
+    S = Math.min(W / 1000, H / 1000) * 0.92;
+    OX = (W - 1000 * S) / 2; OY = (H - 1000 * S) / 2;
+  }
+  function px(p) { return [OX + p[0] * S, OY + p[1] * S]; }
+  function dist(p) { var a = px(p); return Math.hypot(a[0]-px(OLD_CITY)[0], a[1]-px(OLD_CITY)[1]); }
+
+  function drawArterial(pts) {
+    ctx.beginPath();
+    pts.forEach(function (p, i) { var q = px(p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
+    ctx.stroke();
+  }
+
+  var nodeDistances = [];
+  Object.keys(ARTERIALS).forEach(function (k) {
+    ARTERIALS[k].forEach(function (p) { nodeDistances.push(dist(p)); });
+  });
+  var maxD = Math.max.apply(null, nodeDistances);
+
+  function litFrac(radius) { return Math.min(1, radius / (maxD * 1.04)); }
+
+  function frame(ts) {
+    if (t0 === null) t0 = ts;
+    if (ts < startAt) { requestAnimationFrame(frame); return; }
+    var t = (ts - startAt) / 1000;
+    var dur = reduced ? 0 : 9;
+    var k = dur ? Math.min(1, t / dur) : 1;
+    var ease = 1 - Math.pow(1 - k, 3);
+    var radius = ease * maxD * 1.06;
+
+    ctx.clearRect(0, 0, W, H);
+    // faint city disc
+    var c = px(OLD_CITY);
+    var grd = ctx.createRadialGradient(c[0], c[1], 10, c[0], c[1], 430 * S);
+    grd.addColorStop(0, 'rgba(53,208,186,.05)'); grd.addColorStop(1, 'rgba(53,208,186,0)');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+
+    // arterials
+    ctx.lineWidth = Math.max(1.2, 5 * S);
+    ctx.strokeStyle = '#131d33';
+    Object.keys(ARTERIALS).forEach(drawArterial);
+
+    // phase 2/3 ghosts
+    var gset = phase === 2 ? GHOST2 : phase === 3 ? GHOST3 : [];
+    if (gset.length) {
+      ctx.lineWidth = 1;
+      gset.forEach(function (p) {
+        var q = px(p);
+        if (q[0] < -20 || q[1] < -20 || q[0] > W + 20 || q[1] > H + 20) return;
+        ctx.fillStyle = 'rgba(42,58,92,.9)';
+        ctx.beginPath(); ctx.arc(q[0], q[1], 2.2, 0, 7); ctx.fill();
+      });
+    }
+
+    // old city marker
+    ctx.strokeStyle = 'rgba(245,185,66,.5)'; ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(c[0], c[1], 46 * S, 0, 7); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(245,185,66,.8)';
+    ctx.font = '10px monospace';
+    ctx.fillText('OLD CITY', c[0] - 22, c[1] - 50 * S);
+
+    // nodes
+    var lit = 0;
+    var pulse = reduced ? 0 : Math.sin(t * 3) * 0.5 + 0.5;
+    Object.keys(ARTERIALS).forEach(function (kk) {
+      ARTERIALS[kk].forEach(function (p) {
+        var q = px(p);
+        var d = dist(p);
+        var on = d <= radius;
+        if (on) lit++;
+        if (on) {
+          var isGw = GATEWAYS.some(function (g) { return Math.abs(g[0]-p[0]) < 2 && Math.abs(g[1]-p[1]) < 2; });
+          ctx.fillStyle = isGw ? '#f5b942' : '#35d0ba';
+          ctx.beginPath(); ctx.arc(q[0], q[1], isGw ? 4 : 2.4, 0, 7); ctx.fill();
+          if (!reduced && d <= radius + 60 * S && d >= radius - 60 * S) {
+            ctx.strokeStyle = 'rgba(53,208,186,' + (0.5 * (1 - Math.abs(d - radius) / (60 * S))) + ')';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(q[0], q[1], 6 + pulse * 4, 0, 7); ctx.stroke();
+          }
+        } else {
+          ctx.fillStyle = 'rgba(42,58,92,.6)';
+          ctx.beginPath(); ctx.arc(q[0], q[1], 1.8, 0, 7); ctx.fill();
+        }
+      });
+    });
+
+    // wave front
+    if (!reduced && k < 1) {
+      ctx.strokeStyle = 'rgba(53,208,186,' + (0.35 * (1 - k * 0.5)) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(c[0], c[1], radius, 0, 7); ctx.stroke();
+    }
+
+    // counters
+    var lc = document.getElementById('livecount');
+    if (lc) {
+      var total = phase === 1 ? 142 : phase === 2 ? 600 : 1400;
+      lc.textContent = lit + ' / ' + total + ' nodes online' + (k >= 1 ? ' · mesh complete' : ' · spreading…');
+    }
+
+    if (k < 1) requestAnimationFrame(frame);
+  }
+
+  function restart() {
+    t0 = null; startAt = performance.now() + 200;
+    if (reduced) { requestAnimationFrame(frame); } else { requestAnimationFrame(frame); }
+  }
+
+  document.querySelectorAll('.phasetabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.phasetabs button').forEach(function (x) { x.classList.remove('active'); });
+      b.classList.add('active');
+      phase = +b.dataset.phase;
+      restart();
+    });
+  });
+  window.addEventListener('resize', function () { resize(); restart(); });
+  resize();
+  restart();
+})();
+
+// ---- gantt --------------------------------------------------------------------
+(function () {
+  var cv = document.getElementById('gantt');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PH = [
+    { n: 'Phase 0 · Proof (12 nodes)', s: 0, e: 3, gate: 3 },
+    { n: 'Phase 1 · The 142', s: 2.5, e: 9, gate: 9 },
+    { n: 'Phase 2 · Arterials (600)', s: 8, e: 21, gate: 21 },
+    { n: 'Phase 3 · Citywide (1,400)', s: 20, e: 39, gate: 39 }
+  ];
+  var T0 = '2026 Q3', TOTAL = 39;
+  function draw() {
+    var r = cv.getBoundingClientRect();
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = r.width * dpr; cv.height = 240 * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var W = r.width, H = 240, x0 = 170, x1 = W - 30, y0 = 30, rowH = (H - 60) / 4;
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '10px monospace';
+    // axis
+    ctx.strokeStyle = '#1c2942'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x0, y0 - 8); ctx.lineTo(x1, y0 - 8); ctx.stroke();
+    for (var m = 0; m <= TOTAL; m += 6) {
+      var x = x0 + (m / TOTAL) * (x1 - x0);
+      ctx.fillStyle = '#7d8db0';
+      ctx.fillText('M' + m, x - 8, y0 - 14);
+      ctx.beginPath(); ctx.moveTo(x, y0 - 8); ctx.lineTo(x, y0 - 4); ctx.stroke();
+    }
+    // today marker (2026-08 ≈ M1.5)
+    var tx = x0 + (1.5 / TOTAL) * (x1 - x0);
+    ctx.strokeStyle = 'rgba(255,107,107,.6)';
+    ctx.beginPath(); ctx.moveTo(tx, y0 - 8); ctx.lineTo(tx, H - 26); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,107,107,.9)';
+    ctx.fillText('today', tx - 14, H - 14);
+    var cols = ['#35d0ba', '#35d0ba', '#f5b942', '#f5b942'];
+    PH.forEach(function (p, i) {
+      var y = y0 + i * rowH + 8;
+      var sx = x0 + (p.s / TOTAL) * (x1 - x0);
+      var ex = x0 + (p.e / TOTAL) * (x1 - x0);
+      ctx.fillStyle = 'rgba(13,21,38,.9)';
+      ctx.fillRect(x0, y - 4, x1 - x0, rowH - 14);
+      ctx.fillStyle = cols[i];
+      ctx.globalAlpha = 0.85;
+      ctx.fillRect(sx, y, ex - sx, 10);
+      ctx.globalAlpha = 1;
+      // gate diamond
+      var gx = ex;
+      ctx.fillStyle = '#dce6f5';
+      ctx.beginPath();
+      ctx.moveTo(gx, y - 5); ctx.lineTo(gx + 5, y + 5); ctx.lineTo(gx, y + 15); ctx.lineTo(gx - 5, y + 5); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#dce6f5';
+      ctx.fillText(p.n, 8, y + 8);
+    });
+    ctx.fillStyle = '#7d8db0';
+    ctx.fillText(T0 + ' start · 39-month programme · ◆ = published go/no-go gate', x0, H - 4);
+  }
+  draw();
+  window.addEventListener('resize', draw);
+})();
+</script>
+</body>
+</html>

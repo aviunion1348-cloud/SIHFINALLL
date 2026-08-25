@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M04 · Priority Auction — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="m04" data-video="assets/video/m04.mp4" data-ambient="auction">
+
+<section class="hero" style="min-height:60vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">M04 · Module 04 / 05</span></div>
+    <h1>The auction where <span class="text-shine">no phone call can intervene</span></h1>
+    <p class="sub">
+      Every intersection settles competing demands every <b>20 milliseconds</b>.
+      Four tiers — routine, VIP, emergency, transplant — are compiled into the
+      firmware. A VIP convoy cannot outrank a transplant, not today, not ever,
+      unless the code is rewritten and re-signed.
+    </p>
+    <div class="cta-row">
+      <button class="btn btn-primary btn-lg" data-demo="m04">▶ Play demo — narrated replay</button>
+      <a class="btn btn-ghost btn-lg" href="#live">Bid against the system</a>
+    </div>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap">
+    <div class="grid g2 mod-hero" style="margin-bottom:60px">
+      <div class="incident section-reveal">
+        <div class="when">11 Nov 2024 · 03:40 · MG Hospital → SMS</div>
+        <h3>The corridor that lost to a tractor</h3>
+        <p>
+          A heart, out of Mahatma Gandhi Hospital, moving to SMS. The corridor
+          was arranged the old way — by radio call, one intersection at a time.
+          At one signal it was missed. The ambulance struck a tractor; the
+          organ arrived two minutes past cold time.
+          <b style="color:#fff">The recipient died the next day.</b>
+        </p>
+        <div class="src">Source: Times of India Jaipur · team case file R11</div>
+      </div>
+      <div class="glass section-reveal" style="padding:28px">
+        <div class="label-cap red" style="margin-bottom:14px">The mechanism</div>
+        <p style="font-size:14.5px;color:var(--txt-2)">
+          The tier table is a <b style="color:#fff">compile-time constant</b> in
+          the Go engine (<span class="font-mono">auction.go</span>) — not a
+          config file, not a database row. Every settlement is ed25519-signed
+          into the append-only log, so "who won and why" is a
+          <b style="color:var(--cyan)">machine-verifiable query</b>, and the
+          whole run is replayable under RTI.
+        </p>
+        <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag cyan">20 ms settlement cycle</span>
+          <span class="tag red">tier table: compile-time</span>
+          <span class="tag cyan">signed + replayable</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g4 section-reveal" style="margin-bottom:60px">
+      <div class="card" style="padding:22px;border-top:2px solid var(--txt-4)"><div class="label-cap" style="margin-bottom:8px">T0 · ROUTINE</div><p style="font-size:13px;color:var(--txt-2)">Everyday traffic. Yields to everything. Gets the residual plan — still optimised, never ignored.</p></div>
+      <div class="card" style="padding:22px;border-top:2px solid var(--amber)"><div class="label-cap amber" style="margin-bottom:8px">T1 · VIP</div><p style="font-size:13px;color:var(--txt-2)">Convoy with verified credentials. Fast, but <b style="color:#fff">strictly below emergency</b> — the fix for the "SP's cousin" problem.</p></div>
+      <div class="card" style="padding:22px;border-top:2px solid var(--red-soft)"><div class="label-cap red" style="margin-bottom:8px">T2 · EMERGENCY</div><p style="font-size:13px;color:var(--txt-2)">EMS with a 3-ring-confirmed incident. Pre-emptive green, 3 s yellow for cross-traffic, PA hold.</p></div>
+      <div class="card" style="padding:22px;border-top:2px solid var(--cyan)"><div class="label-cap cyan" style="margin-bottom:8px">T3 · TRANSPLANT</div><p style="font-size:13px;color:var(--txt-2)">Organ run with cold-time countdown. <b style="color:#fff">Outranks T2 by 30 s of cold time.</b> The tier nobody can lobby to raise.</p></div>
+    </div>
+
+    <div id="live">
+      <div class="section-title section-reveal">
+        <span class="idx">LIVE</span>
+        <h2>Bid against the system</h2>
+        <span class="note">20 ms cycle · real SHA-256 hash chain in your browser</span>
+      </div>
+      <div class="sim-frame section-reveal" data-sim="auction">
+        <div class="bar-top">
+          <span class="ttl">M04 · priority auction · live 20 ms settlement</span>
+          <div class="st"><span class="live-pill" data-live-pill><span class="dot"></span>AUCTION</span></div>
+        </div>
+        <div class="sim-ctl" style="border-bottom:1px solid var(--line)">
+          <span class="label-cap" style="margin-right:6px">SUBMIT BID</span>
+          <button class="btn btn-ghost btn-sm" data-bid="routine">T0 routine</button>
+          <button class="btn btn-ghost btn-sm" data-bid="vip">T1 VIP</button>
+          <button class="btn btn-ghost btn-sm" data-bid="ems">T2 EMS</button>
+          <button class="btn btn-primary btn-sm" data-bid="transplant">T3 transplant</button>
+          <span style="width:1px;height:22px;background:var(--line);margin:0 4px"></span>
+          <button class="btn btn-ghost btn-sm" data-ctl="verify">Verify chain</button>
+          <button class="btn btn-ghost btn-sm" data-ctl="clear">Clear pending</button>
+          <span class="label-cap" style="margin-left:auto" data-out="stats">0 settlements</span>
+        </div>
+        <div style="padding:18px 20px;border-bottom:1px solid var(--line);font-size:13px;color:var(--txt-2)">
+          Last settlement: <span data-out="last" style="color:#fff">routine plan holds</span>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--txt-3);margin-top:6px" data-out="chain"></div>
+        </div>
+        <div class="sim-log"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="grid g3 section-reveal">
+      <div class="stat"><div class="v">20 ms</div><div class="k">settlement cycle — measured in the Go engine (bench in tests)</div></div>
+      <div class="stat"><div class="v">4 → 1</div><div class="k">competing demands, one signed decision, zero ties, zero manual override</div></div>
+      <div class="stat"><div class="v">2:40</div><div class="k">end-to-end MG→SMS organ run in the engine vs the 03:40 incident (modelled)</div></div>
+    </div>
+    <div class="note-box section-reveal" style="margin-top:26px">
+      <b>Honesty note</b>
+      The hash chain above runs in your browser (WebCrypto SHA-256) and is
+      append-only within this page session. The production chain lives in the
+      Go engine's logbook — the console page can verify any sequence server-side.
+      The 2:40 organ-run time is the engine's modelled corridor time for that
+      route, not a measured ambulance.
+    </div>
+  </div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script src="js/demo-player.js"></script>
+<script src="js/sims.js"></script>
+<script>
+document.querySelector("[data-demo=m04]").addEventListener("click", () => window.openDemo("m04"));
+</script>
+</body>
+</html>

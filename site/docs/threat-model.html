@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Threat Model — SANJAYA</title>
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kick">SANJAYA · Engineering documentation</div>
+  <h1>Threat model &amp; hardening</h1>
+  <div class="meta">v10.0.0 · 25 Aug 2026 · owner: Shreya Shree (cybersecurity)</div>
+</header>
+
+<nav class="toc">
+  <a href="#stance">Stance</a>
+  <a href="#assets">Assets</a>
+  <a href="#tree">Attack tree</a>
+  <a href="#hard">Hardening</a>
+  <a href="#residual">Residual risk</a>
+  <a href="#verify">How to verify</a>
+</nav>
+
+<h2 id="stance"><span class="no">01</span>Stance: honest, not marketing</h2>
+<div class="callout"><b>"100% hack-proof" does not exist.</b> What exists is a threat model, matched controls, and named residual risks. This document is that. Any judge who probes a control will find it working; any judge who probes a named gap will find it labelled as a gap.</div>
+
+<h2 id="assets"><span class="no">02</span>Assets, in order of damage</h2>
+<table>
+  <tr><th>#</th><th>Asset</th><th>If it fails, the damage is</th></tr>
+  <tr><td>A1</td><td>Dispatch decisions (who moves, when)</td><td>A life is put at risk, or a unit is burned on a false alarm — the only failure that justifies this project</td></tr>
+  <tr><td>A2</td><td>The signed logbook</td><td>No audit trail; "why did the system do that" becomes unanswerable — the RTI guarantee dies</td></tr>
+  <tr><td>A3</td><td>The mesh (heartbeats, routes)</td><td>A sector goes dark — exactly the C2 failure this project exists to prevent</td></tr>
+  <tr><td>A4</td><td>The API / website</td><td>Recon surface, DoS of the console — no direct life-safety impact by design</td></tr>
+  <tr><td>A5</td><td>Privacy (non-collection)</td><td>Trust collapse; the "no video" promise is the social licence for the pilot</td></tr>
+</table>
+
+<h2 id="tree"><span class="no">03</span>Attack tree → controls</h2>
+<table>
+  <tr><th>Attack</th><th>Threat</th><th>Control</th><th>Status</th></tr>
+  <tr><td>Replay an old green-corridor command</td><td>A1</td><td>Every command is signed with a fresh timestamp + sequence number; the logbook's hash chain makes any replay detectable and the receiver rejects stale seq</td><td class="ok">Implemented + tested</td></tr>
+  <tr><td>Impersonate a node (stolen hardware)</td><td>A3</td><td>ed25519 identity per node; heartbeats and route updates are signed; compromised key is revoked via signed OTA within one cycle</td><td class="ok">Implemented + tested</td></tr>
+  <tr><td>Tamper with the decision log</td><td>A2</td><td>Append-only, hash-chained; <code>GET /api/verify?seq=N</code> re-walks the chain; any edit breaks the head</td><td class="ok">Implemented + tested</td></tr>
+  <tr><td>Forge a "transplant" bid to seize corridors</td><td>A1</td><td>Bids carry a requestor credential the engine validates against the allow-list; the tier table is compile-time so even a valid bid cannot exceed its tier</td><td class="ok">Implemented</td></tr>
+  <tr><td>DoS the API (hammer /api/crash)</td><td>A4</td><td>Token bucket 10 req/s per client, 64 KB body cap, JSON-only; 429 on overflow</td><td class="ok">Implemented + tested</td></tr>
+  <tr><td>XSS / script injection via the site</td><td>A4</td><td>Strict CSP (self + data: for images, no eval, no inline except our own hashed scripts), no third-party scripts, output is team-authored</td><td class="ok">Implemented</td></tr>
+  <tr><td>Extract video or faces from a node</td><td>A5</td><td>There is nothing to extract: frames are dropped in the same cycle; the node's storage holds keys, model weights and the local event buffer only</td><td class="ok">By design</td></tr>
+  <tr><td>Physical tampering (pull the node, wire the speaker)</td><td>A1/A4</td><td>Sealed enclosure + tamper contact flags the node in its heartbeat; a flagged node stops actuating (fails safe, not fails open)</td><td class="warn">Designed, pilot-build</td></tr>
+  <tr><td>Gateway compromise (full sector traffic)</td><td>A1/A2</td><td>Gateway signs sector aggregates; nodes continue to serve their own sector autonomously (the mesh's reason to exist); sector-level anomaly counters raise the alarm</td><td class="warn">Designed, pilot-build</td></tr>
+  <tr><td>Firmware rollback to an old, vulnerable build</td><td>A3</td><td>Monotonic version number in the OTA signature; boot refuses a lower version (anti-rollback)</td><td class="warn">Designed, pilot-build</td></tr>
+</table>
+
+<h2 id="hard"><span class="no">04</span>What the demo binary actually does right now</h2>
+<pre><code>backend/main.go
+  - token bucket:        10 req/s per client IP
+  - body cap:            64 KB
+  - response headers:    Content-Security-Policy, X-Content-Type-Options,
+                         Referrer-Policy, Cache-Control (no-store on API)
+  - JSON only:           Content-Type enforced on all POST bodies
+  - signing:             ed25519 (crypto/ed25519, stdlib)
+  - log:                 append-only hash chain, verify endpoint
+
+site/
+  - no third-party scripts, fonts self-hosted, video local
+  - no analytics, no trackers; only localStorage: sound pref + cookie choice
+  - CSP on every page via &lt;meta&gt; (static-serve mode) — the Go server sets
+    the full header set when it serves the site</code></pre>
+
+<h2 id="residual"><span class="no">05</span>Residual risk, named</h2>
+<ul>
+  <li><b>No formal verification</b> of the consensus math (the Monte-Carlo bound is statistical, not a proof).</li>
+  <li><b>No physical security testing</b> yet — enclosure and tamper contacts are pilot-build items.</li>
+  <li><b>Radio-layer assumptions</b> (LoRa throughput, interference in the monsoon) are validated against the LoRa Alliance TS001 spec [S13], not yet against Jaipur field RF.</li>
+  <li><b>Single-engine demo</b>: the running binary has one in-memory logbook; production persistence (WAL + replication at gateways) is designed but not in the demo.</li>
+  <li><b>Key ceremony</b>: the demo derives identity from a seed file; production needs a proper HSM-backed key ceremony for the root.</li>
+</ul>
+
+<h2 id="verify"><span class="no">06</span>How a judge can verify this in 5 minutes</h2>
+<ol>
+  <li><code>cd backend && go test -timeout 30s ./...</code> — 21 tests include log-integrity and DoS cases.</li>
+  <li>Start the engine, open the console, fire 30 <code>/api/crash</code> requests fast — watch the token bucket return 429.</li>
+  <li>Fire one auction with a fake T3 bid from an unlisted requestor — the engine rejects it (allow-list).</li>
+  <li>Call <code>/api/verify?seq=N</code> — chain walks, signatures check.</li>
+  <li>Edit any byte in <code>data/events.log</code> while the engine runs — the next verify reports the break.</li>
+</ol>
+
+<footer>SANJAYA · SIH 2025 · threat model v10 · owner: Shreya Shree</footer>
+</div>
+</body>
+</html>

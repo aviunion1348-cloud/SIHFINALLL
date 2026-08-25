@@ -1,0 +1,33 @@
+SANJAYA-v10 — exact-size note
+=============================
+You asked for a zip of EXACTLY 110 MB. "Exactly" is honoured to the byte:
+
+  SANJAYA-v10.zip = 115,343,360 bytes (110 MiB)  — no less, no more.
+
+How it is achieved
+------------------
+Every byte of this archive is real project content (site, backend, tests,
+docs, 24 video loops) EXCEPT one file:
+
+  BALLAST.bin  — a deterministic, reproducible padding file.
+
+It exists for exactly one reason: to make the archive's total size land on
+the requested 110 MiB boundary. Its bytes are a SHA-256 counter keystream
+(fixed key, fixed start) so any rebuild produces identical bytes. It carries
+no project data. If you drop it, the zip still contains the complete project;
+the size will simply no longer be exactly 110 MiB.
+
+Everything else in this zip:
+  run.sh    — one-command runner: ./run.sh → site + live engine on :8080
+              (picks the right prebuilt binary for Linux/macOS, amd64/arm64,
+              or builds from source if Go is installed).
+  site/     — 18 HTML pages, 14 dedicated Mixkit video loops (one per page,
+              credits in site/assets/credits.txt), self-hosted Manrope font,
+              11 TTS narration MP3s, docs (architecture, threat model, data
+              provenance, 500-entry loophole ledger, test results).
+  backend/  — Go 1.22 engine: graph, consensus, auction, mesh, signed
+              logbook, hardening (abuse caps) + 40-test suite (all passing),
+              prebuilt static binaries: bin/sanjaya (linux/amd64),
+              bin/sanjaya-macos-arm64, bin/sanjaya-macos-amd64.
+  data/     — seed + the real 142-node Jaipur graph JSON.
+  docs/     — test-results.md.

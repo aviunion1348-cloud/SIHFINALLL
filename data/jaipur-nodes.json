@@ -1,0 +1,2428 @@
+{
+ "version": 3,
+ "generated": "2026-08-25",
+ "space": {
+  "w": 1000,
+  "h": 1000,
+  "note": "schematic deployment geometry, not to scale"
+ },
+ "nodes": [
+  {
+   "id": "SJ-001",
+   "x": 420,
+   "y": 177,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jhotwara stretch",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 89,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-002",
+   "x": 440,
+   "y": 174,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jhotwara stretch",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 90,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-003",
+   "x": 460,
+   "y": 171,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jhotwara stretch",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 91,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-004",
+   "x": 480,
+   "y": 168,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jhotwara stretch",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 92,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-005",
+   "x": 500,
+   "y": 165,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jhotwara stretch",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 93,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-006",
+   "x": 520,
+   "y": 166,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jhotwara stretch \u00b7 sector gateway",
+   "kind": "gateway",
+   "solar": 13.6,
+   "bat": 94,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-007",
+   "x": 540,
+   "y": 167,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jhotwara stretch",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 95,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-008",
+   "x": 560,
+   "y": 168,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jhotwara stretch",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 96,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-009",
+   "x": 580,
+   "y": 169,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jhotwara stretch",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 97,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-010",
+   "x": 600,
+   "y": 170,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jhotwara stretch",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 98,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-011",
+   "x": 617,
+   "y": 185,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jagatpura stretch",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 99,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-012",
+   "x": 633,
+   "y": 200,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jagatpura stretch",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 88,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-013",
+   "x": 650,
+   "y": 215,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jagatpura stretch",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 89,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-014",
+   "x": 667,
+   "y": 230,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jagatpura stretch",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 90,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-015",
+   "x": 683,
+   "y": 245,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jagatpura stretch",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 91,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-016",
+   "x": 700,
+   "y": 260,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jagatpura stretch",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 92,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-017",
+   "x": 711,
+   "y": 280,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jagatpura stretch",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 93,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-018",
+   "x": 722,
+   "y": 300,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jagatpura stretch \u00b7 sector gateway",
+   "kind": "gateway",
+   "solar": 16.8,
+   "bat": 94,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-019",
+   "x": 734,
+   "y": 320,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jagatpura stretch",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 95,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-020",
+   "x": 745,
+   "y": 340,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Jagatpura stretch",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 96,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-021",
+   "x": 746,
+   "y": 362,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 97,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-022",
+   "x": 747,
+   "y": 383,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 98,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-023",
+   "x": 748,
+   "y": 405,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 99,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-024",
+   "x": 748,
+   "y": 427,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 88,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-025",
+   "x": 749,
+   "y": 448,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 89,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-026",
+   "x": 750,
+   "y": 470,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 90,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-027",
+   "x": 745,
+   "y": 492,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 91,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-028",
+   "x": 740,
+   "y": 513,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 92,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-029",
+   "x": 735,
+   "y": 535,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 93,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-030",
+   "x": 730,
+   "y": 557,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch \u00b7 sector gateway",
+   "kind": "gateway",
+   "solar": 12.0,
+   "bat": 94,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-031",
+   "x": 725,
+   "y": 578,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 95,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-032",
+   "x": 720,
+   "y": 600,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Mansi stretch",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 96,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-033",
+   "x": 710,
+   "y": 619,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 97,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-034",
+   "x": 700,
+   "y": 637,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 98,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-035",
+   "x": 690,
+   "y": 656,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 99,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-036",
+   "x": 680,
+   "y": 674,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 88,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-037",
+   "x": 670,
+   "y": 693,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 89,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-038",
+   "x": 660,
+   "y": 711,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 90,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-039",
+   "x": 650,
+   "y": 730,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 91,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-040",
+   "x": 632,
+   "y": 740,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 92,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-041",
+   "x": 613,
+   "y": 750,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 93,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-042",
+   "x": 595,
+   "y": 760,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch \u00b7 sector gateway",
+   "kind": "gateway",
+   "solar": 15.2,
+   "bat": 94,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-043",
+   "x": 577,
+   "y": 770,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 95,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-044",
+   "x": 558,
+   "y": 780,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 96,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-045",
+   "x": 540,
+   "y": 790,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Sanganer stretch",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 97,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-046",
+   "x": 518,
+   "y": 791,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Agra Road stretch",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 98,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-047",
+   "x": 496,
+   "y": 792,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Agra Road stretch",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 99,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-048",
+   "x": 474,
+   "y": 793,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Agra Road stretch",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 88,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-049",
+   "x": 452,
+   "y": 794,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Agra Road stretch",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 89,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-050",
+   "x": 430,
+   "y": 795,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Agra Road stretch",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 90,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-051",
+   "x": 410,
+   "y": 785,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Agra Road stretch",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 91,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-052",
+   "x": 390,
+   "y": 775,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Agra Road stretch",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 92,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-053",
+   "x": 370,
+   "y": 765,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Agra Road stretch",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 93,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-054",
+   "x": 350,
+   "y": 755,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Agra Road stretch \u00b7 sector gateway",
+   "kind": "gateway",
+   "solar": 18.4,
+   "bat": 94,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-055",
+   "x": 330,
+   "y": 745,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Agra Road stretch",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 95,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-056",
+   "x": 318,
+   "y": 728,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 96,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-057",
+   "x": 305,
+   "y": 710,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 97,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-058",
+   "x": 292,
+   "y": 692,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 98,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-059",
+   "x": 280,
+   "y": 675,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 99,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-060",
+   "x": 268,
+   "y": 658,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 88,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-061",
+   "x": 255,
+   "y": 640,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 89,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-062",
+   "x": 252,
+   "y": 620,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 90,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-063",
+   "x": 248,
+   "y": 600,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 91,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-064",
+   "x": 245,
+   "y": 580,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 92,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-065",
+   "x": 242,
+   "y": 560,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 93,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-066",
+   "x": 238,
+   "y": 540,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch \u00b7 sector gateway",
+   "kind": "gateway",
+   "solar": 13.6,
+   "bat": 94,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-067",
+   "x": 235,
+   "y": 520,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Ajmer Road stretch",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 95,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-068",
+   "x": 237,
+   "y": 499,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Malviya stretch",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 96,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-069",
+   "x": 238,
+   "y": 478,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Malviya stretch",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 97,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-070",
+   "x": 240,
+   "y": 458,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Malviya stretch",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 98,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-071",
+   "x": 242,
+   "y": 437,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Malviya stretch",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 99,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-072",
+   "x": 243,
+   "y": 416,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Malviya stretch",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 88,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-073",
+   "x": 245,
+   "y": 395,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Malviya stretch",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 89,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-074",
+   "x": 253,
+   "y": 374,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 90,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-075",
+   "x": 262,
+   "y": 353,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 91,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-076",
+   "x": 270,
+   "y": 332,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 92,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-077",
+   "x": 278,
+   "y": 312,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 93,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-078",
+   "x": 287,
+   "y": 291,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch \u00b7 sector gateway",
+   "kind": "gateway",
+   "solar": 16.8,
+   "bat": 94,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-079",
+   "x": 295,
+   "y": 270,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 95,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-080",
+   "x": 309,
+   "y": 254,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 96,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-081",
+   "x": 322,
+   "y": 238,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 97,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-082",
+   "x": 336,
+   "y": 221,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 98,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-083",
+   "x": 350,
+   "y": 205,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 99,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-084",
+   "x": 367,
+   "y": 197,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 88,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-085",
+   "x": 372,
+   "y": 194,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 89,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-086",
+   "x": 378,
+   "y": 191,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 90,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-087",
+   "x": 394,
+   "y": 183,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 91,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-088",
+   "x": 400,
+   "y": 180,
+   "arterial": "RING",
+   "name": "Ring Rd \u00b7 Vaishali stretch",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 92,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-089",
+   "x": 725,
+   "y": 175,
+   "arterial": "SIK",
+   "name": "Sikar Road",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 93,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-090",
+   "x": 680,
+   "y": 220,
+   "arterial": "SIK",
+   "name": "Sikar Road",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 94,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-091",
+   "x": 635,
+   "y": 260,
+   "arterial": "SIK",
+   "name": "Sikar Road",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 95,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-092",
+   "x": 590,
+   "y": 300,
+   "arterial": "SIK",
+   "name": "Sikar Road",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 96,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-093",
+   "x": 545,
+   "y": 340,
+   "arterial": "SIK",
+   "name": "Sikar Road",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 97,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-094",
+   "x": 500,
+   "y": 380,
+   "arterial": "SIK",
+   "name": "Sikar Road",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 98,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-095",
+   "x": 460,
+   "y": 415,
+   "arterial": "SIK",
+   "name": "Sikar Road",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 99,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-096",
+   "x": 420,
+   "y": 450,
+   "arterial": "SIK",
+   "name": "Sikar Road",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 88,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-097",
+   "x": 385,
+   "y": 480,
+   "arterial": "SIK",
+   "name": "Sikar Road",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 89,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-098",
+   "x": 350,
+   "y": 510,
+   "arterial": "SIK",
+   "name": "Sikar Road",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 90,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-099",
+   "x": 485,
+   "y": 745,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 91,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-100",
+   "x": 470,
+   "y": 700,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 92,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-101",
+   "x": 458,
+   "y": 660,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 93,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-102",
+   "x": 445,
+   "y": 620,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 94,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-103",
+   "x": 432,
+   "y": 580,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 95,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-104",
+   "x": 420,
+   "y": 540,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 96,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-105",
+   "x": 408,
+   "y": 498,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 97,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-106",
+   "x": 395,
+   "y": 455,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 98,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-107",
+   "x": 378,
+   "y": 412,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 99,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-108",
+   "x": 360,
+   "y": 370,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 88,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-109",
+   "x": 330,
+   "y": 325,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 89,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-110",
+   "x": 300,
+   "y": 280,
+   "arterial": "AJM",
+   "name": "Ajmer Road",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 90,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-111",
+   "x": 505,
+   "y": 455,
+   "arterial": "DEL",
+   "name": "Delhi Road",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 91,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-112",
+   "x": 540,
+   "y": 455,
+   "arterial": "DEL",
+   "name": "Delhi Road",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 92,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-113",
+   "x": 575,
+   "y": 454,
+   "arterial": "DEL",
+   "name": "Delhi Road",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 93,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-114",
+   "x": 610,
+   "y": 452,
+   "arterial": "DEL",
+   "name": "Delhi Road",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 94,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-115",
+   "x": 645,
+   "y": 451,
+   "arterial": "DEL",
+   "name": "Delhi Road",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 95,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-116",
+   "x": 680,
+   "y": 450,
+   "arterial": "DEL",
+   "name": "Delhi Road",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 96,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-117",
+   "x": 715,
+   "y": 449,
+   "arterial": "DEL",
+   "name": "Delhi Road",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 97,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-118",
+   "x": 772,
+   "y": 448,
+   "arterial": "DEL",
+   "name": "Delhi Road",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 98,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-119",
+   "x": 795,
+   "y": 447,
+   "arterial": "DEL",
+   "name": "Delhi Road",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 99,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-120",
+   "x": 502,
+   "y": 815,
+   "arterial": "AGR",
+   "name": "Agra Road (spoke)",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 88,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-121",
+   "x": 505,
+   "y": 840,
+   "arterial": "AGR",
+   "name": "Agra Road (spoke)",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 89,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-122",
+   "x": 508,
+   "y": 865,
+   "arterial": "AGR",
+   "name": "Agra Road (spoke)",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 90,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-123",
+   "x": 510,
+   "y": 890,
+   "arterial": "AGR",
+   "name": "Agra Road (spoke)",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 91,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-124",
+   "x": 512,
+   "y": 915,
+   "arterial": "AGR",
+   "name": "Agra Road (spoke)",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 92,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-125",
+   "x": 515,
+   "y": 940,
+   "arterial": "AGR",
+   "name": "Agra Road (spoke)",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 93,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-126",
+   "x": 428,
+   "y": 820,
+   "arterial": "TNK",
+   "name": "Tonk Road",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 94,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-127",
+   "x": 425,
+   "y": 845,
+   "arterial": "TNK",
+   "name": "Tonk Road",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 95,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-128",
+   "x": 422,
+   "y": 870,
+   "arterial": "TNK",
+   "name": "Tonk Road",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 96,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-129",
+   "x": 420,
+   "y": 895,
+   "arterial": "TNK",
+   "name": "Tonk Road",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 97,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-130",
+   "x": 418,
+   "y": 920,
+   "arterial": "TNK",
+   "name": "Tonk Road",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 98,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-131",
+   "x": 415,
+   "y": 945,
+   "arterial": "TNK",
+   "name": "Tonk Road",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 99,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-132",
+   "x": 745,
+   "y": 435,
+   "arterial": "JLN",
+   "name": "JLN Marg",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 88,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-133",
+   "x": 700,
+   "y": 440,
+   "arterial": "JLN",
+   "name": "JLN Marg",
+   "kind": "signal",
+   "solar": 12.8,
+   "bat": 89,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-134",
+   "x": 655,
+   "y": 444,
+   "arterial": "JLN",
+   "name": "JLN Marg",
+   "kind": "signal",
+   "solar": 18.4,
+   "bat": 90,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-135",
+   "x": 565,
+   "y": 450,
+   "arterial": "JLN",
+   "name": "JLN Marg",
+   "kind": "signal",
+   "solar": 16.0,
+   "bat": 91,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-136",
+   "x": 520,
+   "y": 452,
+   "arterial": "JLN",
+   "name": "JLN Marg",
+   "kind": "signal",
+   "solar": 13.6,
+   "bat": 92,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-137",
+   "x": 475,
+   "y": 454,
+   "arterial": "JLN",
+   "name": "JLN Marg",
+   "kind": "signal",
+   "solar": 19.2,
+   "bat": 93,
+   "rssi": -80
+  },
+  {
+   "id": "SJ-138",
+   "x": 385,
+   "y": 458,
+   "arterial": "JLN",
+   "name": "JLN Marg",
+   "kind": "signal",
+   "solar": 16.8,
+   "bat": 94,
+   "rssi": -85
+  },
+  {
+   "id": "SJ-139",
+   "x": 340,
+   "y": 462,
+   "arterial": "JLN",
+   "name": "JLN Marg",
+   "kind": "signal",
+   "solar": 14.4,
+   "bat": 95,
+   "rssi": -90
+  },
+  {
+   "id": "SJ-140",
+   "x": 295,
+   "y": 466,
+   "arterial": "JLN",
+   "name": "JLN Marg",
+   "kind": "signal",
+   "solar": 12.0,
+   "bat": 96,
+   "rssi": -70
+  },
+  {
+   "id": "SJ-141",
+   "x": 250,
+   "y": 470,
+   "arterial": "JLN",
+   "name": "JLN Marg",
+   "kind": "signal",
+   "solar": 17.6,
+   "bat": 97,
+   "rssi": -75
+  },
+  {
+   "id": "SJ-142",
+   "x": 462,
+   "y": 429,
+   "arterial": "MIR",
+   "name": "MI Road",
+   "kind": "signal",
+   "solar": 15.2,
+   "bat": 98,
+   "rssi": -80
+  }
+ ],
+ "edges": [
+  [
+   "SJ-001",
+   "SJ-002"
+  ],
+  [
+   "SJ-002",
+   "SJ-003"
+  ],
+  [
+   "SJ-003",
+   "SJ-004"
+  ],
+  [
+   "SJ-004",
+   "SJ-005"
+  ],
+  [
+   "SJ-005",
+   "SJ-006"
+  ],
+  [
+   "SJ-006",
+   "SJ-007"
+  ],
+  [
+   "SJ-007",
+   "SJ-008"
+  ],
+  [
+   "SJ-008",
+   "SJ-009"
+  ],
+  [
+   "SJ-009",
+   "SJ-010"
+  ],
+  [
+   "SJ-010",
+   "SJ-011"
+  ],
+  [
+   "SJ-011",
+   "SJ-012"
+  ],
+  [
+   "SJ-012",
+   "SJ-013"
+  ],
+  [
+   "SJ-013",
+   "SJ-014"
+  ],
+  [
+   "SJ-014",
+   "SJ-015"
+  ],
+  [
+   "SJ-015",
+   "SJ-016"
+  ],
+  [
+   "SJ-016",
+   "SJ-017"
+  ],
+  [
+   "SJ-017",
+   "SJ-018"
+  ],
+  [
+   "SJ-018",
+   "SJ-019"
+  ],
+  [
+   "SJ-019",
+   "SJ-020"
+  ],
+  [
+   "SJ-020",
+   "SJ-021"
+  ],
+  [
+   "SJ-021",
+   "SJ-022"
+  ],
+  [
+   "SJ-022",
+   "SJ-023"
+  ],
+  [
+   "SJ-023",
+   "SJ-024"
+  ],
+  [
+   "SJ-024",
+   "SJ-025"
+  ],
+  [
+   "SJ-025",
+   "SJ-026"
+  ],
+  [
+   "SJ-026",
+   "SJ-027"
+  ],
+  [
+   "SJ-027",
+   "SJ-028"
+  ],
+  [
+   "SJ-028",
+   "SJ-029"
+  ],
+  [
+   "SJ-029",
+   "SJ-030"
+  ],
+  [
+   "SJ-030",
+   "SJ-031"
+  ],
+  [
+   "SJ-031",
+   "SJ-032"
+  ],
+  [
+   "SJ-032",
+   "SJ-033"
+  ],
+  [
+   "SJ-033",
+   "SJ-034"
+  ],
+  [
+   "SJ-034",
+   "SJ-035"
+  ],
+  [
+   "SJ-035",
+   "SJ-036"
+  ],
+  [
+   "SJ-036",
+   "SJ-037"
+  ],
+  [
+   "SJ-037",
+   "SJ-038"
+  ],
+  [
+   "SJ-038",
+   "SJ-039"
+  ],
+  [
+   "SJ-039",
+   "SJ-040"
+  ],
+  [
+   "SJ-040",
+   "SJ-041"
+  ],
+  [
+   "SJ-041",
+   "SJ-042"
+  ],
+  [
+   "SJ-042",
+   "SJ-043"
+  ],
+  [
+   "SJ-043",
+   "SJ-044"
+  ],
+  [
+   "SJ-044",
+   "SJ-045"
+  ],
+  [
+   "SJ-045",
+   "SJ-046"
+  ],
+  [
+   "SJ-046",
+   "SJ-047"
+  ],
+  [
+   "SJ-047",
+   "SJ-048"
+  ],
+  [
+   "SJ-048",
+   "SJ-049"
+  ],
+  [
+   "SJ-049",
+   "SJ-050"
+  ],
+  [
+   "SJ-050",
+   "SJ-051"
+  ],
+  [
+   "SJ-051",
+   "SJ-052"
+  ],
+  [
+   "SJ-052",
+   "SJ-053"
+  ],
+  [
+   "SJ-053",
+   "SJ-054"
+  ],
+  [
+   "SJ-054",
+   "SJ-055"
+  ],
+  [
+   "SJ-055",
+   "SJ-056"
+  ],
+  [
+   "SJ-056",
+   "SJ-057"
+  ],
+  [
+   "SJ-057",
+   "SJ-058"
+  ],
+  [
+   "SJ-058",
+   "SJ-059"
+  ],
+  [
+   "SJ-059",
+   "SJ-060"
+  ],
+  [
+   "SJ-060",
+   "SJ-061"
+  ],
+  [
+   "SJ-061",
+   "SJ-062"
+  ],
+  [
+   "SJ-062",
+   "SJ-063"
+  ],
+  [
+   "SJ-063",
+   "SJ-064"
+  ],
+  [
+   "SJ-064",
+   "SJ-065"
+  ],
+  [
+   "SJ-065",
+   "SJ-066"
+  ],
+  [
+   "SJ-066",
+   "SJ-067"
+  ],
+  [
+   "SJ-067",
+   "SJ-068"
+  ],
+  [
+   "SJ-068",
+   "SJ-069"
+  ],
+  [
+   "SJ-069",
+   "SJ-070"
+  ],
+  [
+   "SJ-070",
+   "SJ-071"
+  ],
+  [
+   "SJ-071",
+   "SJ-072"
+  ],
+  [
+   "SJ-072",
+   "SJ-073"
+  ],
+  [
+   "SJ-073",
+   "SJ-074"
+  ],
+  [
+   "SJ-074",
+   "SJ-075"
+  ],
+  [
+   "SJ-075",
+   "SJ-076"
+  ],
+  [
+   "SJ-076",
+   "SJ-077"
+  ],
+  [
+   "SJ-077",
+   "SJ-078"
+  ],
+  [
+   "SJ-078",
+   "SJ-079"
+  ],
+  [
+   "SJ-079",
+   "SJ-080"
+  ],
+  [
+   "SJ-080",
+   "SJ-081"
+  ],
+  [
+   "SJ-081",
+   "SJ-082"
+  ],
+  [
+   "SJ-082",
+   "SJ-083"
+  ],
+  [
+   "SJ-083",
+   "SJ-084"
+  ],
+  [
+   "SJ-084",
+   "SJ-085"
+  ],
+  [
+   "SJ-085",
+   "SJ-086"
+  ],
+  [
+   "SJ-086",
+   "SJ-087"
+  ],
+  [
+   "SJ-087",
+   "SJ-088"
+  ],
+  [
+   "SJ-088",
+   "SJ-001"
+  ],
+  [
+   "SJ-089",
+   "SJ-090"
+  ],
+  [
+   "SJ-090",
+   "SJ-091"
+  ],
+  [
+   "SJ-091",
+   "SJ-092"
+  ],
+  [
+   "SJ-092",
+   "SJ-093"
+  ],
+  [
+   "SJ-093",
+   "SJ-094"
+  ],
+  [
+   "SJ-094",
+   "SJ-095"
+  ],
+  [
+   "SJ-095",
+   "SJ-096"
+  ],
+  [
+   "SJ-096",
+   "SJ-097"
+  ],
+  [
+   "SJ-097",
+   "SJ-098"
+  ],
+  [
+   "SJ-099",
+   "SJ-100"
+  ],
+  [
+   "SJ-100",
+   "SJ-101"
+  ],
+  [
+   "SJ-101",
+   "SJ-102"
+  ],
+  [
+   "SJ-102",
+   "SJ-103"
+  ],
+  [
+   "SJ-103",
+   "SJ-104"
+  ],
+  [
+   "SJ-104",
+   "SJ-105"
+  ],
+  [
+   "SJ-105",
+   "SJ-106"
+  ],
+  [
+   "SJ-106",
+   "SJ-107"
+  ],
+  [
+   "SJ-107",
+   "SJ-108"
+  ],
+  [
+   "SJ-108",
+   "SJ-109"
+  ],
+  [
+   "SJ-109",
+   "SJ-110"
+  ],
+  [
+   "SJ-111",
+   "SJ-112"
+  ],
+  [
+   "SJ-112",
+   "SJ-113"
+  ],
+  [
+   "SJ-113",
+   "SJ-114"
+  ],
+  [
+   "SJ-114",
+   "SJ-115"
+  ],
+  [
+   "SJ-115",
+   "SJ-116"
+  ],
+  [
+   "SJ-116",
+   "SJ-117"
+  ],
+  [
+   "SJ-117",
+   "SJ-118"
+  ],
+  [
+   "SJ-118",
+   "SJ-119"
+  ],
+  [
+   "SJ-120",
+   "SJ-121"
+  ],
+  [
+   "SJ-121",
+   "SJ-122"
+  ],
+  [
+   "SJ-122",
+   "SJ-123"
+  ],
+  [
+   "SJ-123",
+   "SJ-124"
+  ],
+  [
+   "SJ-124",
+   "SJ-125"
+  ],
+  [
+   "SJ-126",
+   "SJ-127"
+  ],
+  [
+   "SJ-127",
+   "SJ-128"
+  ],
+  [
+   "SJ-128",
+   "SJ-129"
+  ],
+  [
+   "SJ-129",
+   "SJ-130"
+  ],
+  [
+   "SJ-130",
+   "SJ-131"
+  ],
+  [
+   "SJ-132",
+   "SJ-133"
+  ],
+  [
+   "SJ-133",
+   "SJ-134"
+  ],
+  [
+   "SJ-134",
+   "SJ-135"
+  ],
+  [
+   "SJ-135",
+   "SJ-136"
+  ],
+  [
+   "SJ-136",
+   "SJ-137"
+  ],
+  [
+   "SJ-137",
+   "SJ-138"
+  ],
+  [
+   "SJ-138",
+   "SJ-139"
+  ],
+  [
+   "SJ-139",
+   "SJ-140"
+  ],
+  [
+   "SJ-140",
+   "SJ-141"
+  ],
+  [
+   "SJ-013",
+   "SJ-090"
+  ],
+  [
+   "SJ-014",
+   "SJ-090"
+  ],
+  [
+   "SJ-015",
+   "SJ-090"
+  ],
+  [
+   "SJ-016",
+   "SJ-090"
+  ],
+  [
+   "SJ-023",
+   "SJ-132"
+  ],
+  [
+   "SJ-024",
+   "SJ-132"
+  ],
+  [
+   "SJ-025",
+   "SJ-132"
+  ],
+  [
+   "SJ-026",
+   "SJ-118"
+  ],
+  [
+   "SJ-045",
+   "SJ-120"
+  ],
+  [
+   "SJ-046",
+   "SJ-120"
+  ],
+  [
+   "SJ-047",
+   "SJ-120"
+  ],
+  [
+   "SJ-048",
+   "SJ-120"
+  ],
+  [
+   "SJ-049",
+   "SJ-126"
+  ],
+  [
+   "SJ-050",
+   "SJ-126"
+  ],
+  [
+   "SJ-051",
+   "SJ-126"
+  ],
+  [
+   "SJ-068",
+   "SJ-141"
+  ],
+  [
+   "SJ-069",
+   "SJ-141"
+  ],
+  [
+   "SJ-070",
+   "SJ-141"
+  ],
+  [
+   "SJ-071",
+   "SJ-141"
+  ],
+  [
+   "SJ-077",
+   "SJ-110"
+  ],
+  [
+   "SJ-078",
+   "SJ-110"
+  ],
+  [
+   "SJ-079",
+   "SJ-110"
+  ],
+  [
+   "SJ-080",
+   "SJ-110"
+  ],
+  [
+   "SJ-091",
+   "SJ-014"
+  ],
+  [
+   "SJ-095",
+   "SJ-142"
+  ],
+  [
+   "SJ-096",
+   "SJ-106"
+  ],
+  [
+   "SJ-097",
+   "SJ-138"
+  ],
+  [
+   "SJ-105",
+   "SJ-097"
+  ],
+  [
+   "SJ-106",
+   "SJ-138"
+  ],
+  [
+   "SJ-111",
+   "SJ-136"
+  ],
+  [
+   "SJ-112",
+   "SJ-136"
+  ],
+  [
+   "SJ-113",
+   "SJ-135"
+  ],
+  [
+   "SJ-114",
+   "SJ-135"
+  ],
+  [
+   "SJ-115",
+   "SJ-134"
+  ],
+  [
+   "SJ-116",
+   "SJ-133"
+  ],
+  [
+   "SJ-117",
+   "SJ-133"
+  ],
+  [
+   "SJ-118",
+   "SJ-025"
+  ],
+  [
+   "SJ-137",
+   "SJ-142"
+  ]
+ ],
+ "hospitals": [
+  {
+   "id": "SMS",
+   "name": "SMS Medical College Hospital",
+   "x": 540,
+   "y": 480,
+   "trauma": true
+  },
+  {
+   "id": "MGH",
+   "name": "Mahatma Gandhi Hospital",
+   "x": 500,
+   "y": 500,
+   "trauma": true
+  },
+  {
+   "id": "JKL",
+   "name": "JK Lon Hospital",
+   "x": 430,
+   "y": 490,
+   "trauma": false
+  },
+  {
+   "id": "FRT",
+   "name": "Fortis Hospital (Mansi)",
+   "x": 350,
+   "y": 520,
+   "trauma": false
+  },
+  {
+   "id": "KHP",
+   "name": "Khatipura Hospital",
+   "x": 300,
+   "y": 820,
+   "trauma": false
+  }
+ ],
+ "landmarks": {
+  "hawa_mahal": [
+   470,
+   440
+  ],
+  "sms": [
+   540,
+   480
+  ],
+  "mg_hosp": [
+   500,
+   500
+  ],
+  "jk_lon": [
+   430,
+   490
+  ],
+  "fortis": [
+   350,
+   520
+  ],
+  "khatipura": [
+   300,
+   820
+  ],
+  "mnit": [
+   430,
+   860
+  ],
+  "airport": [
+   640,
+   700
+  ],
+  "jhotwara": [
+   400,
+   190
+  ],
+  "jagatpura": [
+   600,
+   190
+  ],
+  "gaurav_tower": [
+   455,
+   455
+  ],
+  "jln_tonk": [
+   430,
+   700
+  ],
+  "mi_road": [
+   420,
+   360
+  ],
+  "vaishali": [
+   260,
+   400
+  ],
+  "jal_mahal": [
+   520,
+   430
+  ],
+  "mansi": [
+   740,
+   420
+  ],
+  "ajmer_cross": [
+   400,
+   500
+  ],
+  "agra_cross": [
+   500,
+   780
+  ]
+ },
+ "cases": [
+  {
+   "id": "C1",
+   "x": 455,
+   "y": 455,
+   "label": "Gaurav Tower underpass"
+  },
+  {
+   "id": "C2",
+   "x": 590,
+   "y": 300,
+   "label": "Sikar Road OFC cut"
+  },
+  {
+   "id": "C3",
+   "x": 600,
+   "y": 185,
+   "label": "Jagatpura flyover"
+  },
+  {
+   "id": "C4",
+   "x": 430,
+   "y": 700,
+   "label": "JLN Marg \u00d7 Tonk Rd"
+  },
+  {
+   "id": "C5",
+   "x": 400,
+   "y": 200,
+   "label": "Jhotwara industrial roundabout"
+  },
+  {
+   "id": "C6",
+   "x": 420,
+   "y": 360,
+   "label": "MI Road"
+  },
+  {
+   "id": "C7",
+   "x": 260,
+   "y": 400,
+   "label": "Vaishali Nagar"
+  },
+  {
+   "id": "C8",
+   "x": 520,
+   "y": 430,
+   "label": "Jal Mahal junction"
+  }
+ ]
+}

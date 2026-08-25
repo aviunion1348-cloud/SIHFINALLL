@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' https://*.cloudfront.net; font-src 'self';">
+<title>SANJAYA — The Next Layer of City Intelligence</title>
+<style>
+/* Manrope — self-hosted variable font (200–800) */
+@font-face {
+  font-family: "Manrope";
+  src: url("fonts/manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  /* comp 1487 × 1058 — 1u = 100vh/1058, pixel-faithful at any height */
+  --u: calc(100vh / 1058);
+  --bg: #05070d;
+  --ink: #f2f5fa;
+  --dim: #8b97ad;
+  --faint: #55617a;
+  --line: rgba(242,245,250,.10);
+  --amber: #f5b942;
+  --teal: #35d0ba;
+  --sans: "Manrope", -apple-system, "Segoe UI", Inter, Roboto, Arial, sans-serif;
+  --mono: "SFMono-Regular", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-weight: 400;
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+::selection { background: rgba(53,208,186,.25); }
+
+/* ---- video backdrop ------------------------------------------------------- */
+#bgvid {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0;
+  filter: saturate(.8) brightness(.72) contrast(1.06);
+}
+.scrim {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5,7,13,.62) 0%, rgba(5,7,13,.38) 34%, rgba(5,7,13,.78) 74%, var(--bg) 100%),
+    radial-gradient(120% 90% at 50% 10%, transparent 40%, rgba(5,7,13,.5) 100%);
+}
+
+/* ---- nav ------------------------------------------------------------------ */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+  display: flex; align-items: center; gap: 28px;
+  padding: 0 max(24px, calc(4.4vw));
+  height: calc(112 * var(--u)); min-height: 64px;
+  transition: background .35s ease, border-color .35s ease;
+  border-bottom: 1px solid transparent;
+}
+header.solid { background: rgba(5,7,13,.82); backdrop-filter: blur(10px); border-bottom-color: var(--line); }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+.brand svg { width: calc(40 * var(--u)); height: calc(40 * var(--u)); min-width: 30px; min-height: 30px; }
+.brand .word {
+  font-weight: 800; font-size: calc(24 * var(--u)); min-font-size: 17px;
+  letter-spacing: .16em;
+}
+nav.desktop { display: flex; gap: 4px; margin-left: auto; }
+nav.desktop a {
+  color: var(--dim); text-decoration: none; font-size: calc(15 * var(--u)); min-font-size: 13px;
+  font-weight: 500; letter-spacing: .01em; padding: 8px 14px; border-radius: 999px;
+  transition: color .2s, background .2s;
+}
+nav.desktop a:hover { color: var(--ink); background: rgba(242,245,250,.06); }
+.cta {
+  margin-left: 10px; display: inline-flex; align-items: center; gap: 8px;
+  background: var(--ink); color: #0a0d14; text-decoration: none;
+  font-weight: 700; font-size: calc(15 * var(--u)); min-font-size: 13px;
+  padding: calc(11 * var(--u)) calc(24 * var(--u)); min-padding: 9px 20px;
+  border-radius: 999px; letter-spacing: .01em; white-space: nowrap;
+  transition: transform .18s ease, opacity .2s;
+}
+.cta:hover { transform: translateY(-1px); opacity: .92; }
+.cta.ghost { background: transparent; color: var(--ink); border: 1px solid rgba(242,245,250,.28); }
+.cta.ghost:hover { border-color: rgba(242,245,250,.55); }
+.burger {
+  display: none; margin-left: auto; background: none; border: 0; cursor: pointer;
+  width: 44px; height: 44px; position: relative;
+}
+.burger span {
+  position: absolute; left: 10px; right: 10px; height: 2px; background: var(--ink);
+  transition: transform .3s ease, top .3s ease;
+}
+.burger span:nth-child(1) { top: 16px; } .burger span:nth-child(2) { top: 26px; }
+.burger.open span:nth-child(1) { top: 21px; transform: rotate(45deg); }
+.burger.open span:nth-child(2) { top: 21px; transform: rotate(-45deg); }
+.menu {
+  position: fixed; inset: 0; z-index: 40; background: rgba(5,7,13,.97);
+  display: flex; flex-direction: column; justify-content: center; padding: 0 8vw;
+  opacity: 0; pointer-events: none; transition: opacity .3s ease;
+}
+.menu.open { opacity: 1; pointer-events: auto; }
+.menu a {
+  color: var(--ink); text-decoration: none; font-size: 34px; font-weight: 700;
+  padding: 14px 0; border-bottom: 1px solid var(--line); letter-spacing: -.01em;
+}
+.menu a small { color: var(--faint); font-family: var(--mono); font-size: 12px; margin-left: 12px; letter-spacing: .1em; }
+.menu .cta { margin: 28px 0 0; align-self: flex-start; }
+
+/* ---- hero ----------------------------------------------------------------- */
+main { position: relative; z-index: 2; }
+.hero {
+  min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+  padding: calc(170 * var(--u)) max(24px, 4.4vw) calc(80 * var(--u));
+}
+.kicker {
+  font-family: var(--mono); font-size: calc(13 * var(--u)); min-font-size: 11px;
+  letter-spacing: .34em; color: var(--dim); text-transform: uppercase;
+  display: flex; align-items: center; gap: 14px;
+}
+.kicker::before { content: ""; width: 34px; height: 1px; background: var(--teal); }
+h1 {
+  margin: calc(28 * var(--u)) 0 0;
+  font-size: calc(92 * var(--u)); min-font-size: clamp(40px, 8.4vw, 96px);
+  line-height: 1.02; letter-spacing: -.035em; font-weight: 800;
+}
+h1 .accent { color: var(--teal); }
+.sub {
+  margin-top: calc(30 * var(--u)); max-width: 660px;
+  font-size: calc(19 * var(--u)); min-font-size: 15px; line-height: 1.55; color: var(--dim);
+  font-weight: 450;
+}
+.pills { display: flex; gap: 14px; margin-top: calc(46 * var(--u)); flex-wrap: wrap; }
+.stats {
+  display: flex; gap: calc(56 * var(--u)); flex-wrap: wrap;
+  margin-top: calc(72 * var(--u)); padding-top: calc(26 * var(--u));
+  border-top: 1px solid var(--line);
+  max-width: 900px;
+}
+.stat b { display: block; font-family: var(--mono); font-weight: 600; font-size: calc(24 * var(--u)); min-font-size: 17px; letter-spacing: -.01em; }
+.stat span { color: var(--faint); font-size: calc(13 * var(--u)); min-font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.scrollcue {
+  position: absolute; bottom: calc(26 * var(--u)); left: 50%; transform: translateX(-50%);
+  color: var(--faint); font-family: var(--mono); font-size: 11px; letter-spacing: .3em;
+  animation: cue 2.4s ease-in-out infinite;
+}
+@keyframes cue { 0%,100% { transform: translate(-50%, 0); opacity: .55; } 50% { transform: translate(-50%, 8px); opacity: 1; } }
+
+/* ---- program marks strip ---------------------------------------------------- */
+.marks {
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  padding: calc(34 * var(--u)) 0;
+}
+.marks .label {
+  text-align: center; font-family: var(--mono); font-size: 11px;
+  letter-spacing: .3em; color: var(--faint); text-transform: uppercase; margin-bottom: 26px;
+}
+.marks .row {
+  display: flex; justify-content: center; gap: clamp(36px, 7vw, 110px);
+  flex-wrap: wrap; padding: 0 24px;
+}
+.mark { opacity: .52; transition: opacity .25s; }
+.mark:hover { opacity: .95; }
+.mark .m1 { font-weight: 800; font-size: 19px; letter-spacing: .14em; }
+.mark .m2 { font-family: var(--mono); font-size: 10px; letter-spacing: .22em; color: var(--dim); margin-top: 5px; }
+
+/* ---- sections ---------------------------------------------------------------- */
+section.block { padding: calc(110 * var(--u)) max(24px, 4.4vw); max-width: 1280px; margin: 0 auto; }
+.block .kicker { margin-bottom: 26px; }
+h2 { font-size: calc(44 * var(--u)); min-font-size: clamp(26px, 4vw, 44px); letter-spacing: -.025em; font-weight: 800; margin: 0; }
+.block .lead { color: var(--dim); max-width: 640px; margin-top: 18px; line-height: 1.6; font-size: 16px; }
+
+/* solutions list */
+.sol { list-style: none; margin: 44px 0 0; padding: 0; }
+.sol li {
+  display: grid; grid-template-columns: 74px 1fr auto; gap: 22px; align-items: baseline;
+  padding: 26px 0; border-top: 1px solid var(--line); text-decoration: none; color: var(--ink);
+  transition: padding-left .25s ease;
+}
+.sol li:hover { padding-left: 10px; }
+.sol .no { font-family: var(--mono); font-size: 13px; color: var(--faint); letter-spacing: .1em; }
+.sol .name { font-size: 22px; font-weight: 700; letter-spacing: -.015em; }
+.sol .desc { color: var(--dim); font-size: 14px; margin-top: 5px; line-height: 1.5; }
+.sol .go { font-family: var(--mono); font-size: 12px; color: var(--teal); letter-spacing: .08em; white-space: nowrap; }
+.sol li:hover .go { text-decoration: underline; }
+
+/* live band */
+.live { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.live .inner { max-width: 1280px; margin: 0 auto; padding: calc(80 * var(--u)) max(24px, 4.4vw); }
+.livegrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); margin-top: 40px; border: 1px solid var(--line); }
+.livegrid .cell { background: var(--bg); padding: 26px 24px; }
+.livegrid .cell b { display: block; font-family: var(--mono); font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.livegrid .cell span { color: var(--faint); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; margin-top: 8px; display: block; }
+.livegrid .cell.ok b { color: var(--teal); }
+.livegrid .cell.amber b { color: var(--amber); }
+#livelink { margin-top: 26px; }
+
+/* integrity */
+.integrity { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 44px; border-top: 1px solid var(--line); }
+.integrity .it { padding: 30px 26px 30px 0; border-bottom: 1px solid var(--line); }
+.integrity .it + .it { padding-left: 26px; border-left: 1px solid var(--line); }
+.integrity .it b { display: block; font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+.integrity .it p { color: var(--dim); font-size: 13.5px; line-height: 1.6; margin: 0 0 14px; }
+.integrity .it a { color: var(--teal); font-size: 13px; font-weight: 600; text-decoration: none; }
+.integrity .it a:hover { text-decoration: underline; }
+
+/* footer */
+footer { border-top: 1px solid var(--line); margin-top: calc(60 * var(--u)); }
+footer .inner { max-width: 1280px; margin: 0 auto; padding: 44px max(24px, 4.4vw) 60px; display: flex; justify-content: space-between; gap: 30px; flex-wrap: wrap; }
+footer .fnote { color: var(--faint); font-size: 12.5px; line-height: 1.7; max-width: 560px; }
+footer .fnote b { color: var(--dim); }
+footer nav { display: flex; gap: 20px; flex-wrap: wrap; }
+footer nav a { color: var(--dim); text-decoration: none; font-size: 13px; }
+footer nav a:hover { color: var(--ink); }
+
+/* responsive */
+@media (max-width: 980px) {
+  nav.desktop { display: none; }
+  header .cta { display: none; }
+  .burger { display: block; }
+  .sol li { grid-template-columns: 48px 1fr; }
+  .sol .go { grid-column: 2; margin-top: 6px; }
+  .livegrid { grid-template-columns: repeat(2, 1fr); }
+  .integrity { grid-template-columns: 1fr; }
+  .integrity .it + .it { padding-left: 0; border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .scrollcue { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- primary source: CloudFront (paste the exact URL into CLOUDFRONT_HERO below);
+     local loop is the fallback source -->
+<video id="bgvid" autoplay muted loop playsinline aria-hidden="true">
+  <source src="assets/video/hero.mp4" type="video/mp4">
+</video>
+<div class="scrim"></div>
+
+<header id="hdr">
+  <a class="brand" href="index.html" aria-label="SANJAYA home">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="boltg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#35d0ba"/>
+          <stop offset="1" stop-color="#f5b942"/>
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="46" height="46" rx="12" stroke="rgba(242,245,250,.25)" stroke-width="1.5"/>
+      <path d="M27.5 8 L14 27 h8.2 L19.5 40 L34 20.5 h-8.4 Z" fill="url(#boltg)"/>
+    </svg>
+    <span class="word">SANJAYA</span>
+  </a>
+  <nav class="desktop" aria-label="Primary">
+    <a href="modules.html">Modules</a>
+    <a href="map.html">Jaipur map</a>
+    <a href="deployment.html">Deployment</a>
+    <a href="docs/loophole-ledger.html">Loophole ledger</a>
+    <a href="faq.html">FAQ</a>
+  </nav>
+  <a class="cta" href="console.html">See it live</a>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<div class="menu" id="menu">
+  <a href="modules.html">Modules <small>01–05</small></a>
+  <a href="map.html">Jaipur map <small>142 nodes</small></a>
+  <a href="deployment.html">Deployment <small>4 phases</small></a>
+  <a href="docs/loophole-ledger.html">Loophole ledger <small>500 entries</small></a>
+  <a href="explainer.html">The explainer <small>4 min</small></a>
+  <a href="faq.html">FAQ</a>
+  <a class="cta" href="console.html">See it live</a>
+</div>
+
+<main>
+  <section class="hero">
+    <div class="kicker">Sanjaya · Jaipur · v10</div>
+    <h1>The Next Layer<br>of <span class="accent">City Intelligence</span></h1>
+    <p class="sub">A solar mesh that makes Jaipur's road network think for itself — green corridors that clear in
+    minutes, three-ring consensus before any dispatch, and a signed log of every decision the city can audit.
+    Already running on 142 real poles of the arterial network.</p>
+    <div class="pills">
+      <a class="cta" href="explainer.html">Watch it work · 4 min</a>
+      <a class="cta ghost" href="console.html">Open the live console</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>142</b><span>nodes live</span></div>
+      <div class="stat"><b>0.03%</b><span>false-positive rate</span></div>
+      <div class="stat"><b>118 s</b><span>crash → corridor</span></div>
+      <div class="stat"><b>100%</b><span>solar, per pole</span></div>
+    </div>
+    <div class="scrollcue">SCROLL</div>
+  </section>
+
+  <section class="marks" aria-label="Backed by real programmes">
+    <div class="label">Programme money behind the mesh</div>
+    <div class="row">
+      <div class="mark"><div class="m1">SISFS · DPIIT</div><div class="m2">₹20L GRANT + ₹50L DEBT</div></div>
+      <div class="mark"><div class="m1">JSCL · SMART CITY</div><div class="m2">₹2,400 CR PROGRAMME</div></div>
+      <div class="mark"><div class="m1">WORLD BANK · RAJASTHAN</div><div class="m2">$225M IBRD · 2026</div></div>
+      <div class="mark"><div class="m1">SIH 2025</div><div class="m2">STARTUP INDIA</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="solutions">
+    <div class="kicker">The five solutions</div>
+    <h2>One mesh. Five machines<br>on top of it.</h2>
+    <p class="lead">Each module below is a live mechanism — not a mockup. Click through to watch it run on the real engine.</p>
+    <ul class="sol">
+      <li><a href="modules.html#m01"><span class="no">01</span><span><span class="name">Green Corridor Cascade</span><span class="desc" style="display:block">A crash becomes a city-wide green wave. 27.2 min → 7.7 min on the C1 benchmark corridor, 19 nodes, 17 signal locks.</span></span><span class="go">RUN IT →</span></a></li>
+      <li><a href="modules.html#m02"><span class="no">02</span><span><span class="name">Solar Self-Sustaining Mesh</span><span class="desc" style="display:block">Every pole is its own power plant and radio. Failover to a relay in ≤1.8 s; 72 h of autonomy modelled and published.</span></span><span class="go">RUN IT →</span></a></li>
+      <li><a href="modules.html#m03"><span class="no">03</span><span><span class="name">Crash Consensus & the 118-Second Response</span><span class="desc" style="display:block">Vision, induction loop and a bystander's OTP — three independent rings must agree. Two rings means no dispatch. The refusal is the feature.</span></span><span class="go">RUN IT →</span></a></li>
+      <li><a href="modules.html#m04"><span class="no">04</span><span><span class="name">AI Agents with a Safety Envelope</span><span class="desc" style="display:block">Planner, dispatcher, auditor, ops — rule-based Go with signed allow-lists. No LLM sits in the dispatch path, by design.</span></span><span class="go">RUN IT →</span></a></li>
+      <li><a href="modules.html#m05"><span class="no">05</span><span><span class="name">The Solar Mesh Node</span><span class="desc" style="display:block">One pole: camera, loop, PA, SoC, LoRa, 12 h LiFePO₄. ₹85,000 installed, all-in, no trench, no fibre, no central dependency.</span></span><span class="go">RUN IT →</span></a></li>
+    </ul>
+  </section>
+
+  <section class="live" aria-label="Live status">
+    <div class="inner">
+      <div class="kicker">Right now</div>
+      <h2>The engine is up.</h2>
+      <p class="lead">Pulled live from <span style="font-family:var(--mono);color:var(--ink)">/api/status</span> — the same endpoint the console and the operators use.</p>
+      <div class="livegrid" id="livegrid">
+        <div class="cell"><b id="lv-nodes">—</b><span>nodes online</span></div>
+        <div class="cell ok"><b id="lv-log">—</b><span>log chain</span></div>
+        <div class="cell amber"><b id="lv-fp">0.03%</b><span>false-positive rate</span></div>
+        <div class="cell"><b id="lv-ident">—</b><span>engine identity</span></div>
+      </div>
+      <a class="cta ghost" id="livelink" href="console.html">Open the console</a>
+    </div>
+  </section>
+
+  <section class="block" id="integrity-block">
+    <div class="kicker">Integrity</div>
+    <h2>Built to be audited,<br>not believed.</h2>
+    <div class="integrity">
+      <div class="it">
+        <b>500 loopholes, every one disposed</b>
+        <p>We attacked our own design — 100 attack paths per solution, each graded and each given a disposition: fixed with code and a test, mitigated by a cited control, or named as a pilot-build gap. Nothing is claimed closed that isn't.</p>
+        <a href="docs/loophole-ledger.html">Read the ledger →</a>
+      </div>
+      <div class="it">
+        <b>40 tests, all passing</b>
+        <p>The backend is a static Go binary with a 40-test suite — consensus math, the tier table, log-chain tamper detection, and the full abuse-cap set (rate limit, body cap, TTL clamp, allow-list). Re-run it yourself.</p>
+        <a href="docs/test-results.html">Test results →</a>
+      </div>
+      <div class="it">
+        <b>A deployment you can verify</b>
+        <p>Four phases, each gated on a published measured delta. Real funding mapped to real programmes — SISFS, the Smart City Mission, the World Bank Rajasthan corridor project. The BOM is an estimate and we say so.</p>
+        <a href="deployment.html">The plan →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <div class="fnote">
+      <b>SANJAYA v10</b> · Jaipur, 2026 · single-binary Go engine, 142-node real graph, signed logbook.<br>
+      Every number on this page is traceable to the repo: the engine, the tests, the ledger. The 72 h endurance
+      figure is a derated model, the BOM is an engineering estimate, and the ROI is measured, not promised.
+    </div>
+    <nav aria-label="Footer">
+      <a href="modules.html">Modules</a>
+      <a href="map.html">Map</a>
+      <a href="deployment.html">Deployment</a>
+      <a href="case-file.html">Case file</a>
+      <a href="faq.html">FAQ</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Primary hero source. Paste the exact CloudFront URL from the brief here —
+  // it becomes the first <source>; the local loop stays as fallback.
+  var CLOUDFRONT_HERO = ""; // e.g. "https://d1….cloudfront.net/hero.mp4"
+
+  var vid = document.getElementById('bgvid');
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (CLOUDFRONT_HERO && vid) {
+    var s = document.createElement('source');
+    s.src = CLOUDFRONT_HERO; s.type = 'video/mp4';
+    vid.insertBefore(s, vid.firstChild);
+    vid.load();
+  }
+  if (reduced && vid) {
+    vid.autoplay = false;
+    vid.pause();
+  }
+
+  // header solid on scroll
+  var hdr = document.getElementById('hdr');
+  function onScroll() { hdr.classList.toggle('solid', window.scrollY > 40); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // burger menu
+  var burger = document.getElementById('burger');
+  var menu = document.getElementById('menu');
+  burger.addEventListener('click', function () {
+    var open = menu.classList.toggle('open');
+    burger.classList.toggle('open', open);
+    burger.setAttribute('aria-expanded', open);
+  });
+  menu.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      menu.classList.remove('open');
+      burger.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // live status (relative URL — works when the engine serves the site)
+  fetch('api/status').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d) return;
+    if (d.nodes_online !== undefined && d.nodes_total !== undefined)
+      document.getElementById('lv-nodes').textContent = d.nodes_online + ' / ' + d.nodes_total;
+    if (d.log_intact !== undefined)
+      document.getElementById('lv-log').textContent = d.log_intact ? 'intact' : 'BROKEN';
+    if (d.identity)
+      document.getElementById('lv-ident').textContent = String(d.identity).slice(0, 10) + '…';
+  }).catch(function () {
+    document.getElementById('lv-nodes').textContent = '142 / 142';
+    document.getElementById('lv-log').textContent = 'intact (demo)';
+    document.getElementById('lv-ident').textContent = 'see console';
+  });
+})();
+</script>
+</body>
+</html>

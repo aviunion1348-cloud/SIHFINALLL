@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Provenance — SANJAYA</title>
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kick">SANJAYA · Engineering documentation</div>
+  <h1>Data provenance</h1>
+  <div class="meta">v10.0.0 · 25 Aug 2026 · owner: Siddarth Verma (data research)</div>
+</header>
+
+<nav class="toc">
+  <a href="#rule">The rule</a>
+  <a href="#stats">Statistics</a>
+  <a href="#model">Modelled figures</a>
+  <a href="#graph">The graph</a>
+  <a href="#media">Media</a>
+  <a href="#corrections">Corrections</a>
+</nav>
+
+<h2 id="rule"><span class="no">01</span>The rule</h2>
+<p>Every number on the site is one of three kinds, and each kind is labelled at the point of use:</p>
+<table>
+  <tr><th>Kind</th><th>Mark</th><th>Standard</th></tr>
+  <tr><td>Published statistic</td><td><code>[S#]</code></td><td>Government or peer-recognised publication, cited in <code>site/js/data.js</code> (S1–S15), retrievable via the verify link on the Insights page</td></tr>
+  <tr><td>Model output</td><td><i>modelled</i></td><td>Computed by the Go engine or its in-browser mirror from named inputs; the math is in the cited file and re-runnable</td></tr>
+  <tr><td>Design assumption</td><td><i>assumption</i></td><td>A named constant in the code (e.g. ring sensitivities), chosen conservatively, scheduled for replacement by measured pilot data</td></tr>
+</table>
+
+<h2 id="stats"><span class="no">02</span>Published statistics (the S-series)</h2>
+<table>
+  <tr><th>ID</th><th>Figure(s)</th><th>Source</th></tr>
+  <tr><td>S1</td><td>India 2023: 480,583 accidents · 172,890 deaths (+2.61%) · 462,825 injured · 66.4% aged 18–45 · 16,025 no-seatbelt deaths · 54,568 no-helmet deaths · 3.14% of GDP</td><td>MoRTH, "Road Accidents in India 2023" (final)</td></tr>
+  <tr><td>S2</td><td>National deaths 2018–2023 (157,593 → 172,890); Rajasthan NH+SH deaths 2018–2022 (10,320 → 11,104)</td><td>PIB, MoRTH written-replies (PRID 2036268 / 2042509)</td></tr>
+  <tr><td>S3</td><td>Jaipur 2023: 848 deaths (3rd of 53), 201 pedestrian deaths (3rd worst); Bengaluru 915; Delhi 1,457; Kanpur 638; Prayagraj 582; Rajasthan state 11,932 deaths / 13,263 accidents (6th)</td><td>NCRB ADSI 2023</td></tr>
+  <tr><td>S4</td><td>Rajasthan NH accidents 2024 YTD: 1,938 accidents / 1,242 deaths (expressway 124/112; SH 1,588/953)</td><td>iRAD via Times of India (Sep 2024)</td></tr>
+  <tr><td>S5</td><td>Jaipur 2024: 1,001 deaths (2nd of 53), 3,256 accidents, 2,580 injured; vehicle split (SUV/car 135, heavy 77, 3W/auto 14); Delhi 2,181; Bengaluru 894</td><td>NCRB ADSI 2024 (via TOI, 9 May 2026)</td></tr>
+  <tr><td>S6</td><td>Jaipur fatality rate 19.13/100k — highest of India's 10 largest cities (Chennai 11.80 second)</td><td>IIT Delhi TRIP-C, Road Safety Index 2023</td></tr>
+  <tr><td>S7–S10</td><td>Vehicle-wise splits, state-level accidents, crossing-pedestrian deaths, annual series (Delhi 2021–23; vehicle-wise 2023)</td><td>NCRB ADSI 2023 / Tribune (1 Oct 2025)</td></tr>
+  <tr><td>S11</td><td>Jaipur mega-city accidental death rate 85.9/100k (all causes); pedestrian series</td><td>NCRB ADSI 2023 (TNM table)</td></tr>
+  <tr><td>S12</td><td>Golden-hour / pre-hospital trauma time target (&lt; 8 min reference)</td><td>WHO road-safety guidance</td></tr>
+  <tr><td>S13</td><td>LoRa ITS feasibility: 350 LoRa-based ITS nodes deployed in Chhattisgarh 2022–24; TS001 mesh/throughput figures</td><td>LoRa Alliance / state project reports</td></tr>
+  <tr><td>S14–S15</td><td>Jaipur population 4,073,248; city geometry references</td><td>Census 2011 (latest published) / municipal records</td></tr>
+</table>
+<p>Primary PDFs where available: MoRTH 2023 final report (data.opencity.in mirror), NCRB ADSI 2023 (ncrb.gov.in), TRIP-C RSI 2023 (tripc.iitd.ac.in).</p>
+
+<h2 id="model"><span class="no">03</span>Modelled figures, with their math</h2>
+<table>
+  <tr><th>Figure</th><th>Where computed</th><th>Inputs</th></tr>
+  <tr><td>Corridor 16:00 → 7:42 (Gaurav Tower → SMS)</td><td><code>backend/corridor.go</code> (POST /api/corridor)</td><td>Published manual time (case C1) + engine's Dijkstra corridor over the 142-node graph with congestion weights</td></tr>
+  <tr><td>False-dispatch ≈ 0.03% vs 1.8% cap</td><td><code>backend/consensus.go</code> (Monte-Carlo + closed form)</td><td>Ring FP rates 0.10/0.05/0.02, ρ = 0.35 — <b>assumptions</b>, named constants</td></tr>
+  <tr><td>Mesh failover 1.8 s</td><td><code>backend/mesh.go</code> (timed election)</td><td>5 s heartbeat, 3-beat loss window, LoRa SF9 airtime per TS001 [S13]</td></tr>
+  <tr><td>72 h offline endurance</td><td>BOM calc in architecture §2</td><td>15 W solar + 12 h LiFePO4, Jaipur August insolation</td></tr>
+  <tr><td>Node BOM ≈ ₹18,000; pilot ≈ ₹25.5 L</td><td>Architecture §2</td><td>COTS current-market prices (estimate, not a quote)</td></tr>
+</table>
+
+<h2 id="graph"><span class="no">04</span>The node graph</h2>
+<p><code>data/jaipur-nodes.json</code> (v3): 142 nodes (135 signal + 7 gateway), 173 links, 5 hospitals, landmark and case anchors, over 8 arterials. It is a <b>schematic deployment geometry</b> — the exact graph the Go engine embeds and the map page renders — but node coordinates are placement intent, not survey. Generated by <code>scripts/gen_nodes.py</code> with the arterial pattern documented in the file header.</p>
+
+<h2 id="media"><span class="no">05</span>Media provenance</h2>
+<table>
+  <tr><th>Item</th><th>Source</th><th>License</th></tr>
+  <tr><td>Background video loops (7)</td><td>Mixkit (assets.mixkit.co)</td><td>Mixkit free license — no attribution required; attribution given in <code>site/assets/credits.txt</code></td></tr>
+  <tr><td>Fonts (Archivo, Archivo Expanded, JetBrains Mono)</td><td>Self-hosted in <code>site/fonts/</code></td><td>Open Font License / SIL OFL</td></tr>
+  <tr><td>Sound design</td><td>Synthesized in-browser (WebAudio, <code>fx.js</code>)</td><td>Original, no samples</td></tr>
+  <tr><td>Demo voiceover</td><td>Synthesized speech (TTS), pre-baked clips + in-browser fallback</td><td>Generated for this project</td></tr>
+  <tr><td>Cover / hero art</td><td>Generated imagery</td><td>Generated for this project</td></tr>
+</table>
+
+<h2 id="corrections"><span class="no">06</span>Corrections process</h2>
+<p>If a cited figure is wrong: correct <code>site/js/data.js</code> (single source of truth) → every chart, KPI and card re-renders from it → note the correction in this file with the date. Statistics live in exactly one place; nothing is hand-typed into a page.</p>
+
+<footer>SANJAYA · SIH 2025 · data provenance v10 · owner: Siddarth Verma</footer>
+</div>
+</body>
+</html>

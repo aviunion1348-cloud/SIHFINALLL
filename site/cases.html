@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case File — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="cases" data-video="assets/video/cases.mp4" data-ambient="core">
+
+<section class="hero" style="min-height:52vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">R11 · Internal case file</span></div>
+    <h1>Every mechanism has a <span class="text-shine">body behind it.</span></h1>
+    <p class="sub">
+      Five incidents, dated and sourced, that SANJAYA was built backwards from.
+      These are the anchor cases for modules M01–M05. Where a figure is a team
+      reconstruction rather than a published statistic, it is labelled.
+    </p>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap" id="case-list"></div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script>
+(function () {
+  const D = window.SJ_DATA;
+  const list = document.getElementById("case-list");
+  list.innerHTML = D.cases.map((c, i) => `
+    <div class="glass section-reveal" style="padding:0;overflow:hidden;margin-bottom:22px">
+      <div style="display:grid;grid-template-columns:220px 1fr;gap:0">
+        <div style="background:rgba(5,5,12,0.5);border-right:1px solid var(--line);padding:26px">
+          <div class="label-cap red" style="margin-bottom:10px">CASE ${String(i + 1).padStart(2, "0")}</div>
+          <div style="font-family:var(--font-mono);font-size:12px;color:var(--txt-2);line-height:1.9">
+            ${c.date}<br>${c.time}<br>${c.place}
+          </div>
+          <div style="margin-top:14px"><a href="${c.href}" class="btn btn-ghost btn-sm">Module ${c.module.slice(1)}</a></div>
+        </div>
+        <div style="padding:26px 30px">
+          <h3 style="font-size:22px;color:#fff">${c.place} — ${c.who ? c.who : "the cost of the old way"}</h3>
+          <p style="color:var(--txt-2);font-size:14.5px;margin-top:10px;max-width:70ch">${c.what}</p>
+          <div class="src" style="margin-top:14px;font-family:var(--font-mono);font-size:10.5px;color:var(--txt-3)">${c.src}</div>
+        </div>
+      </div>
+    </div>`).join("");
+})();
+</script>
+</body>
+</html>

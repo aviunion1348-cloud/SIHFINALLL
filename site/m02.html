@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M02 · Self-Healing Edge Mesh — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="m02" data-video="assets/video/m02.mp4" data-ambient="mesh">
+
+<section class="hero" style="min-height:60vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">M02 · Module 02 / 05</span></div>
+    <h1>Self-Healing <span class="text-shine">Edge Mesh</span></h1>
+    <p class="sub">
+      Solar + LiFePO4 nodes that peer over LoRa 868. When a JCB cuts the fibre,
+      when the grid drops, when the monsoon bends the tower — the nearest
+      healthy neighbour promotes itself to relay in <b>1.8 seconds</b>.
+      Nobody sees a dark signal.
+    </p>
+    <div class="cta-row">
+      <button class="btn btn-primary btn-lg" data-demo="m02">▶ Play demo — narrated replay</button>
+      <a class="btn btn-ghost btn-lg" href="#live">Cut a line, watch it heal</a>
+    </div>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap">
+    <div class="grid g2 mod-hero" style="margin-bottom:60px">
+      <div class="incident section-reveal">
+        <div class="when">19 Jul 2023 · ≈ 05:30 · Sikar Road</div>
+        <h3>The OFC that went dark for 2 h 12 m</h3>
+        <p>
+          JCB work severed the optical fibre carrying the cloud-connected signals.
+          Four intersections lost all traffic control for two hours and twelve
+          minutes. A three-car pileup in the dark stretch sent four riders to
+          Khatipura Hospital.
+        </p>
+        <div class="src">Source: Jaipur Police incident record; local reporting · team case file R11</div>
+      </div>
+      <div class="glass section-reveal" style="padding:28px">
+        <div class="label-cap red" style="margin-bottom:14px">The mechanism</div>
+        <p style="font-size:14.5px;color:var(--txt-2)">
+          Signalling never depends on the backhaul. Every node beacons a signed
+          heartbeat every 5 s over LoRa SF9. Miss three beats and the
+          healthiest neighbour within 2 hops promotes itself to relay in
+          <b style="color:var(--cyan)">1.8 s</b>, carrying the sector's traffic
+          until the node returns. Solar + 12 h battery = <b style="color:#fff">72 h fully offline</b>.
+        </p>
+        <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag cyan">1.8 s relay election</span>
+          <span class="tag cyan">72 h offline</span>
+          <span class="tag cyan">validated vs LoRa Alliance TS001 [S13]</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps section-reveal" style="margin-bottom:60px">
+      <div class="step"><div class="n">1</div><div><h4>Every node is its own island</h4><p>15 W solar + 12 h LiFePO4 covers Jaipur's worst monsoon week (4.2 average sun-hours/day in August). The camera, the loop reader, the radio and the speaker all run off-node — the grid is a bonus, not a dependency.</p><div class="meta"><span class="tag">COTS hardware · ≈₹18,000/node</span></div></div></div>
+      <div class="step"><div class="n">2</div><div><h4>Heartbeats, signed</h4><p>Each node signs its 5 s heartbeat with its own ed25519 key. A stolen node cannot impersonate the mesh; a revoked key dies with the next signed OTA.</p><div class="meta"><span class="tag red">anti-impersonation</span></div></div></div>
+      <div class="step"><div class="n">3</div><div><h4>1.8 s relay election</h4><p>On heartbeat loss, candidates score by battery and load; the healthiest online neighbour within 2 hops takes over the sector's relay role, replaying its route table over LoRa.</p><div class="meta"><span class="tag cyan">modelled + tested in backend/mesh.go</span></div></div></div>
+      <div class="step"><div class="n">4</div><div><h4>Backfill, don't lose</h4><p>Events are buffered locally and forwarded when any WAN (4G/PoE) returns. Signalling decisions never waited on the cloud; the cloud is only an archive.</p><div class="meta"><span class="tag">zero cloud bill for signalling</span></div></div></div>
+    </div>
+
+    <div id="live">
+      <div class="section-title section-reveal">
+        <span class="idx">LIVE</span>
+        <h2>Cut a line. Watch it heal.</h2>
+        <span class="note">real-time failover simulation</span>
+      </div>
+      <div class="sim-frame section-reveal" data-sim="mesh">
+        <div class="bar-top">
+          <span class="ttl">M02 · LoRa mesh · 60-node sector view</span>
+          <div class="st"><span class="live-pill" data-live-pill><span class="dot"></span>ENGINE</span></div>
+        </div>
+        <div class="sim-canvas-wrap"><canvas height="380"></canvas></div>
+        <div class="sim-ctl">
+          <button class="btn btn-primary btn-sm" data-ctl="cut">✂ Cut a backhaul (JCB OFC)</button>
+          <button class="btn btn-ghost btn-sm" data-ctl="restore">Restore fibre</button>
+          <button class="btn btn-ghost btn-sm" data-ctl="storm">Monsoon test</button>
+          <span class="label-cap" style="margin-left:auto;align-self:center">election budget: 1.8 s · measured in the Go engine, not assumed</span>
+        </div>
+        <div class="sim-log"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="grid g3 section-reveal">
+      <div class="stat"><div class="v">1.8 s</div><div class="k">relay promotion on heartbeat loss — measured in the engine</div></div>
+      <div class="stat"><div class="v">72 h</div><div class="k">offline endurance per node (solar + 12 h LiFePO4, worst monsoon week)</div></div>
+      <div class="stat"><div class="v">350</div><div class="k">LoRa ITS nodes already deployed in Chhattisgarh, 2022–24 [S13]</div></div>
+    </div>
+  </div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script src="js/demo-player.js"></script>
+<script src="js/sims.js"></script>
+<script>
+document.querySelector("[data-demo=m02]").addEventListener("click", () => window.openDemo("m02"));
+</script>
+</body>
+</html>

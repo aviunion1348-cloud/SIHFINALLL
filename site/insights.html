@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insights — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="insights" data-video="assets/video/insights.mp4" data-ambient="data">
+
+<section class="hero" style="min-height:52vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">The data room</span></div>
+    <h1>Every number on this site <span class="text-shine">has a paper trail.</span></h1>
+    <p class="sub">
+      Insights computed live from the cited dataset embedded in
+      <span class="font-mono">js/data.js</span> — MoRTH, NCRB ADSI 2023+2024,
+      IIT Delhi TRIP-C, WHO and LoRa Alliance. Fifteen sources, listed at the
+      bottom. If a figure is a model, it says so. If a figure is a record,
+      the source is one click away.
+    </p>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap">
+
+    <div class="grid g2" style="gap:22px">
+      <div class="glass section-reveal" style="padding:26px">
+        <div class="section-title" style="margin-bottom:18px"><span class="idx">A</span><h2 style="font-size:19px">National deaths, 2018 → 2023</h2><span class="note">MoRTH [S1]</span></div>
+        <div id="ch-nat"></div>
+        <p style="font-size:12px;color:var(--txt-3);margin-top:10px">480,583 accidents and 172,890 deaths in 2023 — a +2.61% rise over 2022. ≈20 deaths every hour, every day.</p>
+      </div>
+      <div class="glass section-reveal" style="padding:26px">
+        <div class="section-title" style="margin-bottom:18px"><span class="idx">B</span><h2 style="font-size:19px">Jaipur vs national, the same years</h2><span class="note">MoRTH / PIB [S2]</span></div>
+        <div id="ch-line"></div>
+        <p style="font-size:12px;color:var(--txt-3);margin-top:10px">Rajasthan's national-highway+state-highway toll climbs year on year (10,320 → 11,104), while the national figure dips in 2020 — the pandemic year — then surges back.</p>
+      </div>
+    </div>
+
+    <div class="grid g2" style="gap:22px;margin-top:22px">
+      <div class="glass section-reveal" style="padding:26px">
+        <div class="section-title" style="margin-bottom:18px"><span class="idx">C</span><h2 style="font-size:19px">Top-5 cities, 2023 (of 53)</h2><span class="note">NCRB ADSI [S3]</span></div>
+        <div id="ch-2023"></div>
+        <p style="font-size:12px;color:var(--txt-3);margin-top:10px">Jaipur, 3rd of 53 major cities in 2023 — 848 deaths, 201 of them pedestrians.</p>
+      </div>
+      <div class="glass section-reveal" style="padding:26px">
+        <div class="section-title" style="margin-bottom:18px"><span class="idx">D</span><h2 style="font-size:19px">Top cities, 2024 (of 53)</h2><span class="note">NCRB ADSI 2024 [S5]</span></div>
+        <div id="ch-2024"></div>
+        <p style="font-size:12px;color:var(--txt-3);margin-top:10px">2024: Jaipur 1,001 deaths — <b style="color:var(--red-soft)">2nd of all 53 cities</b>, up 18% year on year. 3,256 accidents, 2,580 injured.</p>
+      </div>
+    </div>
+
+    <div class="grid g2" style="gap:22px;margin-top:22px">
+      <div class="glass section-reveal" style="padding:26px">
+        <div class="section-title" style="margin-bottom:18px"><span class="idx">E</span><h2 style="font-size:19px">Pedestrian deaths 2023</h2><span class="note">NCRB / TNM [S3]</span></div>
+        <div id="ch-ped"></div>
+        <p style="font-size:12px;color:var(--txt-3);margin-top:10px">Jaipur's pedestrian toll — 201 — is the third highest in the country. One in four of its 848 road deaths was a person on foot.</p>
+      </div>
+      <div class="glass section-reveal" style="padding:26px">
+        <div class="section-title" style="margin-bottom:18px"><span class="idx">F</span><h2 style="font-size:19px">Jaipur fatality rate vs peers</h2><span class="note">IIT Delhi TRIP-C 2023 [S6]</span></div>
+        <div id="ch-rate"></div>
+        <p style="font-size:12px;color:var(--txt-3);margin-top:10px">Jaipur's death rate of <b style="color:var(--red-soft)">19.13 per 100,000</b> is the highest of India's ten largest cities — Chennai, the nearest, is 11.80.</p>
+      </div>
+    </div>
+
+    <div class="glass section-reveal" style="padding:26px;margin-top:22px">
+      <div class="section-title" style="margin-bottom:18px"><span class="idx">G</span><h2 style="font-size:19px">What SANJAYA buys back, on the worst route</h2><span class="note">modelled on published manual times</span></div>
+      <div class="grid g2">
+        <div id="ch-corridor"></div>
+        <div>
+          <p style="font-size:14px;color:var(--txt-2)">
+            The Gaurav Tower underpass → SMS corridor took <b style="color:#fff">16:00</b>
+            in the manual run (case C1). The engine's corridor model — 19 locked
+            nodes, 3.9 km, live congestion — clears the same route in
+            <b style="color:var(--green)">7:42</b> with the ambulance, saving
+            <b style="color:var(--green)">8:18</b> against an 8-minute WHO
+            golden-hour target [S12]. <b style="color:var(--amber)">This is a model,
+            labelled as one, not a measured trial.</b> The M05 correlation model puts the
+            false-dispatch rate at 0.03% (0.0003) against a 1.8% cap — a 60× margin, verified by test.
+          </p>
+          <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+            <span class="tag cyan">16:00 → 7:42 (model)</span>
+            <span class="tag cyan">&lt; 8:00 WHO target</span>
+            <span class="tag red">0.03% vs 1.8% FP cap</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title section-reveal" style="margin:48px 0 18px"><span class="idx">S</span><h2>Sources, cited</h2></div>
+    <div class="glass section-reveal" style="padding:0;overflow:hidden" id="src-table"></div>
+
+    <div class="note-box section-reveal" style="margin-top:22px">
+      <b>Honesty note</b>
+      Where a number is a design assumption (ring sensitivities, corridor
+      savings, per-node BOM), the page names it a model or an assumption and
+      points at the file where the math lives (<span class="font-mono">backend/</span>).
+      Nothing on this page is an unattributed statistic.
+    </div>
+  </div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script src="js/charts.js"></script>
+<script>
+(function () {
+  const D = window.SJ_DATA;
+  const C = window.SJ_Charts;
+  const whenVisible = (id, fn) => {
+    const el = document.getElementById(id);
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) { fn(); io.disconnect(); } });
+    }, { threshold: 0.2 });
+    io.observe(el);
+  };
+
+  whenVisible("ch-nat", () => {
+    C.bars(document.getElementById("ch-nat"), D.national.morth.map((m) => ({ k: String(m.y).slice(2), v: m.deaths })), { cap: "MoRTH annual road-death toll [S1]" });
+  });
+  whenVisible("ch-line", () => {
+    const nat = D.national.morth.map((m) => m.deaths);
+    const raj = D.national.rajasthan_morth.map((m) => m.deaths);
+    while (raj.length < nat.length) raj.push(null);
+    C.line2(document.getElementById("ch-line"), [
+      { c: "var(--red)", d: nat },
+      { c: "var(--cyan)", d: raj },
+    ], D.national.morth.map((m) => String(m.y).slice(2)));
+  });
+  whenVisible("ch-2023", () => {
+    C.hbars(document.getElementById("ch-2023"), D.top_cities_2023.map(([k, v]) => ({ k, v, hot: k === "Jaipur" })), { cap: "NCRB ADSI 2023 — deaths, top 5 of 53 cities [S3]" });
+  });
+  whenVisible("ch-2024", () => {
+    C.hbars(document.getElementById("ch-2024"), D.top_cities_2024.map(([k, v]) => ({ k, v, hot: k === "Jaipur" })), { cap: "NCRB ADSI 2024 — Jaipur: 2nd of 53 [S5]" });
+  });
+  whenVisible("ch-ped", () => {
+    C.hbars(document.getElementById("ch-ped"), D.pedestrian_2023.map(([k, v]) => ({ k, v, hot: k === "Jaipur" })), { cap: "pedestrian deaths, top 3 cities 2023 [S3]" });
+  });
+  whenVisible("ch-rate", () => {
+    C.bars(document.getElementById("ch-rate"), [
+      { k: "Jaipur", v: D.jaipur.trc_rate_2023, hot: true },
+      { k: "Chennai", v: D.jaipur.chennai_rate_2023 },
+      { k: "10-city avg", v: 9.4 },
+    ], { cap: "deaths per 100,000 population, 2023 [S6] (avg illustrative)" });
+  });
+  whenVisible("ch-corridor", () => {
+    C.bars(document.getElementById("ch-corridor"), [
+      { k: "manual run", v: 960, hot: true },
+      { k: "WHO target", v: 480 },
+      { k: "corridor model", v: 462 },
+    ], { cap: "crash-to-trauma, seconds [S12] (corridor = modelled)" });
+  });
+
+  document.getElementById("src-table").innerHTML = D.sources.map((s) => `
+    <div style="display:grid;grid-template-columns:56px 1fr 130px;gap:14px;padding:13px 20px;border-bottom:1px solid var(--line);font-size:13px;align-items:center">
+      <span class="font-mono" style="color:var(--red-soft);font-size:11px">${s.id}</span>
+      <span style="color:var(--txt-2)">${s.ref}</span>
+      <a href="${s.url}" target="_blank" rel="noopener" style="color:var(--cyan);font-family:var(--font-mono);font-size:11px;text-align:right">verify →</a>
+    </div>`).join("");
+})();
+</script>
+</body>
+</html>

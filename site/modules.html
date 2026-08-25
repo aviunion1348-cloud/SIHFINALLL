@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modules — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="modules" data-video="assets/video/modules.mp4" data-ambient="core">
+
+<section class="hero" style="min-height:64vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">01 · Proposed solution</span></div>
+    <h1>Five modules. Five real deaths they would have prevented.</h1>
+    <p class="sub">
+      Each module is a working mechanism, not a feature list — and each is
+      anchored to a documented Jaipur incident (dates, times, sources in the
+      case file). Open a module to run its live simulation, or press
+      <b>Play demo</b> for the narrated two-act replay: first how it went
+      wrong, then how SANJAYA stops it.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-cyan btn-lg" href="explainer.html">▶ Watch the 90-second explainer (with audio)</a>
+    </div>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:40px">
+  <div class="wrap" id="module-list"></div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script src="js/demo-player.js"></script>
+<script src="js/sims.js"></script>
+<script>
+(function(){
+  const D = window.SJ_DATA;
+  const list = document.getElementById("module-list");
+  list.innerHTML = D.modules.map((m,i)=>`
+    <div class="glass section-reveal" style="padding:0;overflow:hidden;margin-bottom:26px" id="${m.id}">
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:0">
+        <div style="padding:34px 36px">
+          <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap">
+            <span class="font-display" style="font-size:46px;color:var(--red-soft)">${m.num}</span>
+            <span class="label-cap">${String(i+1).padStart(2,"0")} / 05</span>
+            <span class="tag red" style="margin-left:auto">${m.tag}</span>
+          </div>
+          <h2 style="font-size:32px;color:#fff;margin:14px 0 12px">${m.name}</h2>
+          <p style="color:var(--txt-2);font-size:15px;max-width:64ch">${m.blurb}</p>
+          <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-primary" data-demo="${m.id}">▶ Play demo (narrated)</button>
+            <a class="btn btn-ghost" href="${m.href}">Open full module</a>
+          </div>
+        </div>
+        <div style="background:rgba(5,5,12,0.5);border-left:1px solid var(--line);padding:26px">
+          <div class="label-cap" style="margin-bottom:14px">Anchored incident</div>
+          <div id="anch-${m.id}" style="font-size:13px;color:var(--txt-2)"></div>
+        </div>
+      </div>
+    </div>`).join("");
+  D.modules.forEach(m => {
+    const c = D.cases.find(x => x.id === m.anchor);
+    const el = document.getElementById("anch-" + m.id);
+    if (c) el.innerHTML = `<b style="color:var(--red-soft)">${c.date} · ${c.time}</b><br><b style="color:#fff">${c.place}</b><br>${c.what}<div class="src" style="margin-top:10px;font-family:var(--font-mono);font-size:10px;color:var(--txt-3)">${c.src}</div>`;
+  });
+  document.querySelectorAll("[data-demo]").forEach(b => {
+    b.addEventListener("click", () => window.openDemo(b.dataset.demo));
+  });
+})();
+</script>
+</body>
+</html>

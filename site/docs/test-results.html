@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backend test results — SANJAYA</title>
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kick">SANJAYA · Engineering documentation</div>
+  <h1>Backend test results</h1>
+  <div class="meta">v10.1 hardening pass · 25 Aug 2026 · go1.22.12 · 40 / 40 PASS</div>
+</header>
+<h1>SANJAYA · Backend test results</h1>
+<p>Run: `cd backend && go test -timeout 60s ./...`</p>
+<p>Toolchain: go1.22.12 linux/amd64 · Date: 2026-08-25 (v10.1 hardening pass)</p>
+<pre>
+ok  	sanjaya	1.149s
+</pre>
+<h2>40 / 40 PASS</h2>
+<h3>Domain (21 — unchanged)</h3>
+<table>
+<tr><th>#</th><th>Test</th><th>Verifies</th></tr>
+<tr><td>1</td><td>TestGraph_Loads142Nodes</td><td>142-node graph embeds, 173 edges, hospitals + landmarks present</td></tr>
+<tr><td>2</td><td>TestGraph_DijkstraSanity</td><td>Inf-init Dijkstra, unreachable handling, path reconstruction</td></tr>
+<tr><td>3</td><td>TestGraph_UnknownNodeRejected</td><td>Unknown src/dst rejected cleanly</td></tr>
+<tr><td>4</td><td>TestAuction_TransplantBeatsVIP</td><td>T3 > T1 — compile-time table</td></tr>
+<tr><td>5</td><td>TestAuction_RoutineLoses</td><td>T0 loses to any higher tier</td></tr>
+<tr><td>6</td><td>TestAuction_ExpiresDropped</td><td>Expired bids dropped before settlement</td></tr>
+<tr><td>7</td><td>TestAuction_ClampsBadTier</td><td>Out-of-range tier clamps to T0, no panic</td></tr>
+<tr><td>8</td><td>TestAuction_FIFOWithinTier</td><td>Same tier → first-in-time wins</td></tr>
+<tr><td>9</td><td>TestConsensus_ThreeRingsApprove</td><td>3/3 rings, joint ≥ 0.997 → approved</td></tr>
+<tr><td>10</td><td>TestConsensus_TwoRingsRejected</td><td>2/3 rings → withheld, refusal logged</td></tr>
+<tr><td>11</td><td>TestConsensus_FPCapHolds</td><td>FP 0.0003 ≤ 0.018 cap under correlation model</td></tr>
+<tr><td>12</td><td>TestConsensus_LowConfidenceRejected</td><td>3 rings below threshold → withheld</td></tr>
+<tr><td>13</td><td>TestCorridor_GauravTowerBenchmark</td><td>C1 route: 19 nodes, 3.9 km, 27.2 → 7.7 min, 17 intercepts</td></tr>
+<tr><td>14</td><td>TestCorridor_WeakRingsNoDispatch</td><td>No consensus → no locks issued</td></tr>
+<tr><td>15</td><td>TestMesh_FailoverWithinBudget</td><td>Heartbeat loss → relay promoted in ≤ 1.8 s</td></tr>
+<tr><td>16</td><td>TestMesh_UnknownKill</td><td>Killing an unknown node is a no-op</td></tr>
+<tr><td>17</td><td>TestLogBook_ChainVerifies</td><td>Hash chain re-walks clean</td></tr>
+<tr><td>18</td><td>TestLogBook_TamperDetected</td><td>Single-byte edit → verify reports break</td></tr>
+<tr><td>19</td><td>TestLogBook_SignatureBindsBody</td><td>Signature over wrong payload fails</td></tr>
+<tr><td>20</td><td>TestAgent_AllowListEnforced</td><td>Non-allow-listed requestor rejected</td></tr>
+<tr><td>21</td><td>TestAgent_DispatcherCannotLockPhases</td><td>Dispatcher cannot bypass the tier table</td></tr>
+</table>
+<h3>Hardening (19 — new in v10.1)</h3>
+<p>Each test pairs with a loophole entry (H-xx) in `site/docs/loophole-ledger.html`.</p>
+<table>
+<tr><th>#</th><th>Test</th><th>Closes</th></tr>
+<tr><td>22</td><td>TestServer_RateLimitBurst (H-01)</td><td>Burst of 25 rapid requests → 429s actually issued</td></tr>
+<tr><td>23</td><td>TestServer_BodyCap413 (H-02)</td><td>70 KB body → explicit 413, no silent truncation</td></tr>
+<tr><td>24</td><td>TestServer_AuctionTTLClamped (H-03)</td><td>31-year bid TTL → clamped to 300 s; 10 ms → 5 s floor</td></tr>
+<tr><td>25</td><td>TestServer_AuctionBidCap (H-04)</td><td>17 bids in one request → 400 (max 16)</td></tr>
+<tr><td>26</td><td>TestServer_AuctionAllowList (H-05)</td><td>"evil-sp-office" → 403; "mg-hosp" → 200 + winner</td></tr>
+<tr><td>27</td><td>TestServer_AuctionRequestorMalformed (H-06)</td><td>64-char and bad-charset requestors → 403</td></tr>
+<tr><td>28</td><td>TestAuction_NoteClamped (H-07)</td><td>500-char note → capped at 120 in the stored bid</td></tr>
+<tr><td>29</td><td>TestServer_CorridorNodeValidation (H-08)</td><td>Bad format / unknown node / origin==destination → 400</td></tr>
+<tr><td>30</td><td>TestServer_StrictJSON (H-09)</td><td>Unknown JSON fields rejected (DisallowUnknownFields)</td></tr>
+<tr><td>31</td><td>TestServer_CrashTwoRingsWithheld (H-10)</td><td>2-ring override → real engine returns `dispatched:false` with the refusal reason</td></tr>
+<tr><td>32</td><td>TestServer_CrashRingValidation (H-11)</td><td>Unknown ring name, confidence 1.5, 2-entry override → 400</td></tr>
+<tr><td>33</td><td>TestClientIP_XFFTrust (H-12)</td><td>X-Forwarded-From honoured only from loopback peers — rate-limit identity can't be rotated</td></tr>
+<tr><td>34</td><td>TestLogSanitize (H-13)</td><td>Newlines/NULs/CR in request strings collapse before touching the log chain</td></tr>
+<tr><td>35</td><td>TestServer_VerifySeqValidation (H-14)</td><td>seq=abc / seq=-5 → explicit 400</td></tr>
+<tr><td>36</td><td>TestServer_EventsParam (H-15)</td><td>n=-3 → 400; n=99999 → clamped to 500; both `n` and `limit` accepted</td></tr>
+<tr><td>37</td><td>TestServer_MethodsAnd404 (H-16)</td><td>DELETE → 405; unknown route → 404</td></tr>
+<tr><td>38</td><td>TestServer_PathTraversalBlocked (H-17)</td><td>`../` and encoded traversal refuse to leave the site root</td></tr>
+<tr><td>39</td><td>TestServer_ConcurrentLogIntegrity (H-18)</td><td>8 goroutines × 5 corridors → every response 200/429, chain still verifies</td></tr>
+<tr><td>40</td><td>TestIsTrustedProxy (H-19)</td><td>127/8 trusted; LAN/internet/unparseable remotes are not</td></tr>
+</table>
+<h2>`go vet`</h2>
+<pre>
+clean (no output)
+</pre>
+<h2>Binary</h2>
+<pre>
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/sanjaya .
+-rwxr-xr-x 5,521,560 bytes  (≈5.5 MB, static, no dynamic deps)
+</pre>
+<h2>Live smoke (2026-08-25, v10.1 binary)</h2>
+<pre>
+./bin/sanjaya -addr 127.0.0.1:8899 -site ../site -seed data/seed.hex
+
+GET  /api/status   → {identity:b03198934e34, nodes_online:142/142, log_intact:true,
+                      tier_table:{routine:0,vip:1,ems:2,transplant:3}, version:v10.0.0}
+POST /api/corridor → SJ-001→SJ-070 @ 20:00 = 19 nodes, 3.9 km, 27.2 → 7.7 min (19.5 saved)
+POST /api/auction  → 3-way (0,1,3): transplant wins,
+                     "tier 3 (transplant) outranks 2 lower bid(s); decision is compile-time fixed"
+POST /api/crash    → {455,455,h20} rings override 2/3 → 200 dispatched:false
+                     (refusal: "only 2/3 rings fired — dispatch withheld")
+GET  /api/verify   → {chain:true, valid:true}
+</pre>
+<h2>What changed in the hardening pass</h2>
+<ul><li>`hardening.go` — new: TTL clamp, sanitize, XFF trust, allow-list, node-id validation,</li>
+</ul>
+<p>  ring-override parser, IST zone cached once.</p>
+<ul><li>`main.go` — strict JSON decode on all POSTs, explicit 413, 403 allow-list,</li>
+</ul>
+<p>  node validation, 2-ring refusal reachable over the API, log cap for synthetic</p>
+<p>  telemetry, per-request IST zone load removed.</p>
+<ul><li>`auction.go` — requestor/note length caps in `Submit`.</li>
+<footer><a href="architecture.html">Architecture</a> · <a href="loophole-ledger.html">Loophole ledger</a> · <a href="../index.html">Home</a></footer>
+</div>
+</body>
+</html>

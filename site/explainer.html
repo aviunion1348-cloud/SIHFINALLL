@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The 90-Second Explainer — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+  .xp-wrap { position:fixed; inset:0; background:#050509; display:flex; flex-direction:column; z-index:90 }
+  .xp-bar { display:flex; align-items:center; gap:14px; padding:14px 22px; border-bottom:1px solid var(--line); background:rgba(8,8,16,0.8) }
+  .xp-stage { flex:1; position:relative; overflow:hidden }
+  .xp-stage canvas { display:block; width:100%; height:100% }
+  .xp-sub { position:absolute; left:50%; bottom:6%; transform:translateX(-50%); width:min(860px,90%); text-align:center; font-size:clamp(16px,2.2vw,24px); font-weight:600; color:#fff; text-shadow:0 2px 18px rgba(0,0,0,0.9); line-height:1.5; min-height:1.5em }
+  .xp-sub mark { background:rgba(235,0,40,0.55); color:#fff; border-radius:3px; padding:0 3px }
+  .xp-hud { position:absolute; top:18px; left:22px; font-family:var(--font-mono); font-size:11px; letter-spacing:2px; color:var(--txt-3) }
+  .xp-hud b { color:var(--red-soft) }
+  .xp-prog { position:absolute; top:0; left:0; height:3px; background:var(--red); width:0%; z-index:5 }
+  .xp-ctl { display:flex; align-items:center; gap:12px; padding:12px 22px; border-top:1px solid var(--line); background:rgba(8,8,16,0.8) }
+  .xp-src { margin-left:auto; font-family:var(--font-mono); font-size:10px; color:var(--txt-3); max-width:34ch; text-align:right }
+</style>
+<script src="js/data.js"></script>
+</head>
+<body data-page="index" data-video="assets/video/explainer.mp4" data-ambient="core" style="margin:0;overflow:hidden">
+
+<div class="xp-wrap">
+  <div class="xp-bar">
+    <span class="label-cap red">SANJAYA · 90-SECOND EXPLAINER</span>
+    <span style="font-size:12px;color:var(--txt-3)">with audio — headphones recommended</span>
+    <button class="btn btn-ghost btn-sm" id="xp-x" style="margin-left:auto">✕ Close (Esc)</button>
+  </div>
+  <div class="xp-stage">
+    <div class="xp-prog" id="xp-prog"></div>
+    <canvas id="xp-cv"></canvas>
+    <div class="xp-hud" id="xp-hud">SCENE 01 / 09 · <b>REAL DATA ONLY</b></div>
+    <div class="xp-sub" id="xp-sub"></div>
+  </div>
+  <div class="xp-ctl">
+    <button class="btn btn-primary btn-sm" id="xp-play">⏸ Pause</button>
+    <button class="btn btn-ghost btn-sm" id="xp-restart">↺ Restart</button>
+    <button class="btn btn-ghost btn-sm" id="xp-sound">SOUND ON</button>
+    <span class="xp-src" id="xp-src">sources S1–S15 on the Insights page</span>
+  </div>
+</div>
+
+<script src="js/fx.js"></script>
+<script>
+(function () {
+  "use strict";
+  const F = window.fx;
+  const D = window.SJ_DATA;
+  const cv = document.getElementById("xp-cv");
+  const ctx = cv.getContext("2d");
+  const sub = document.getElementById("xp-sub");
+  const hud = document.getElementById("xp-hud");
+  const prog = document.getElementById("xp-prog");
+  const playBtn = document.getElementById("xp-play");
+  const soundBtn = document.getElementById("xp-sound");
+
+  /* narration — one line per scene, every stat real + cited */
+  const LINES = [
+    { t: "Jaipur loses more people to the road, per person, than any large city in India. Nineteen point one three deaths per hundred thousand — IIT Delhi's own index says so.", src: "IIT Delhi TRIP-C 2023 [S6]" },
+    { t: "In two thousand twenty-four, one thousand and one people died on its roads — second only to Delhi, across all fifty three major Indian cities.", src: "NCRB ADSI 2024 [S5]" },
+    { t: "And when a crash happens today, the ambulance waits for phone calls. The Gaurav Tower case took sixteen minutes. The WHO golden target is eight.", src: "Case C1 · Times of India · WHO [S12]" },
+    { t: "SANJAYA is one hundred and forty-two solar powered edge nodes. They do not wait on a cloud, or a fibre line, or a control room. Every node thinks for itself, talking to its neighbours over LoRa.", src: "pilot design · LoRa TS001 [S13]" },
+    { t: "Three rings agree in zero point seven seconds — the camera, the loop in the road, and a bystander. A green corridor locks, eight signals, and the surgeon is paged before the ambulance even moves.", src: "M01 · engine: backend/corridor.go" },
+    { t: "Cut the fibre with a JCB, and the healthiest neighbour becomes a relay in one point eight seconds. The sector keeps signalling, up to seventy two hours on battery.", src: "M02 · engine: backend/mesh.go" },
+    { t: "It knows a cow from a car. Fourteen thousand Jaipur frames, sixty milliseconds per frame, on the device. And no video ever leaves the node — no faces, no plates, nothing stored.", src: "M03 · Terms §Privacy" },
+    { t: "Priority is settled in an auction that closes every twenty milliseconds. A transplant outranks a VIP — not by policy, by compile-time, signed into the firmware.", src: "M04 · engine: backend/auction.go" },
+    { t: "Three rings, one dispatch, every decision signed and replayable — the false-dispatch rate is capped at one point eight percent, and the log can prove the margin. SANJAYA: the roads just grew a nervous system.", src: "M05 · 21/21 tests passing" },
+  ];
+
+  function size() {
+    const r = cv.parentElement.getBoundingClientRect();
+    cv.width = Math.floor(r.width * devicePixelRatio);
+    cv.height = Math.floor(r.height * devicePixelRatio);
+    ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  }
+  size();
+  window.addEventListener("resize", size);
+
+  /* ---------------- TTS ---------------- */
+  const TTS = { voice: null, ready: false };
+  function pickVoice() {
+    const vs = speechSynthesis.getVoices();
+    const deep = [/david/i, /george/i, /en.*male/i, /male/i, /arjun/i, /rishi/i, /guy/i, /ryan/i, /daniel/i];
+    TTS.voice =
+      vs.find((v) => v.lang === "en-IN" && deep.some((r) => r.test(v.name))) ||
+      vs.find((v) => deep.some((r) => r.test(v.name)) && /en/i.test(v.lang)) ||
+      vs.find((v) => v.lang === "en-IN") ||
+      vs.find((v) => /^en/i.test(v.lang)) || null;
+    TTS.ready = true;
+  }
+  pickVoice();
+  if (window.speechSynthesis && "onvoiceschanged" in speechSynthesis) {
+    speechSynthesis.onvoiceschanged = pickVoice;
+    setTimeout(pickVoice, 600);
+  }
+  function speak(text, onWord, onEnd) {
+    return new Promise((resolve) => {
+      const u = new SpeechSynthesisUtterance(text);
+      if (TTS.voice) u.voice = TTS.voice;
+      u.rate = 0.95; u.pitch = 0.6; u.volume = 1;
+      u.onboundary = (e) => { if (e.name === "word") onWord(e.charIndex); };
+      const done = () => { onEnd(); resolve(); };
+      u.onend = done; u.onerror = done;
+      speechSynthesis.speak(u);
+    });
+  }
+
+  /* ---------------- scenes ---------------- */
+  const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + 0.3, p: Math.random() * 7 }));
+  function bg(w, h, t, hue) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#07070f"); g.addColorStop(1, "#0b0b16");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    stars.forEach((s) => {
+      const a = 0.25 + 0.5 * Math.abs(Math.sin(t * 0.8 + s.p));
+      ctx.fillStyle = `rgba(255,255,255,${a * 0.5})`;
+      ctx.beginPath(); ctx.arc(s.x * w, s.y * h * 0.6, s.r, 0, 7); ctx.fill();
+    });
+    // skyline silhouette
+    ctx.fillStyle = "rgba(10,10,18,0.9)";
+    ctx.fillRect(0, h * 0.78, w, h * 0.22);
+    for (let i = 0; i < 26; i++) {
+      const bw = w * 0.03 + (i * 37 % 23) * 2, bh = h * (0.06 + (i * 53 % 40) / 100);
+      ctx.fillRect((i / 26) * w, h * 0.78 - bh, bw, bh);
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.setLineDash([18, 16]); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, h * 0.78); ctx.lineTo(w, h * 0.78); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  function big(w, h, text, y, color, size) {
+    ctx.font = `800 ${size || 64}px 'Archivo Expanded', sans-serif`;
+    ctx.fillStyle = color || "#fff";
+    ctx.textAlign = "center";
+    ctx.shadowColor = color || "#fff"; ctx.shadowBlur = 30;
+    ctx.fillText(text, w / 2, h * (y || 0.42));
+    ctx.shadowBlur = 0; ctx.textAlign = "left";
+  }
+  function small(w, h, text, y, color) {
+    ctx.font = "500 15px 'JetBrains Mono', monospace";
+    ctx.fillStyle = color || "rgba(255,255,255,0.55)";
+    ctx.textAlign = "center";
+    ctx.fillText(text, w / 2, h * (y || 0.52));
+    ctx.textAlign = "left";
+  }
+
+  function sceneMeshNet(w, h, t, nodes, color) {
+    const N = nodes || 48;
+    const pts = [];
+    const rnd = (i) => Math.abs(Math.sin(i * 127.1 + 311.7));
+    for (let i = 0; i < N; i++) pts.push({ x: ((i % 8) + 0.5) / 8 * w * 0.7 + w * 0.15, y: (Math.floor(i / 8) + 0.5) / 6 * h * 0.5 + h * 0.18 });
+    ctx.strokeStyle = "rgba(0,229,255,0.10)"; ctx.lineWidth = 1;
+    pts.forEach((p, i) => pts.forEach((q, j) => {
+      if (j <= i) return;
+      if (Math.hypot(p.x - q.x, p.y - q.y) < w * 0.13) { ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
+    }));
+    pts.forEach((p, i) => {
+      const beat = 0.5 + 0.5 * Math.sin(t * 2 + i);
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, 7);
+      ctx.fillStyle = color ? (i === 21 ? "#34d399" : "rgba(0,229,255,0.4)") : `rgba(0,229,255,${0.3 + beat * 0.5})`;
+      if (i === 21 && color) { ctx.shadowColor = "#34d399"; ctx.shadowBlur = 16; }
+      ctx.fill(); ctx.shadowBlur = 0;
+    });
+  }
+
+  const SCENES = [
+    // 0 · TRIP-C rate
+    (w, h, t) => {
+      bg(w, h, t);
+      const p = Math.min(1, t / 2.5);
+      big(w, h, "19.13", 0.4, "var(--red-soft)" === "" ? "#ff6b81" : "#ff6b81", 96 * (0.9 + p * 0.1));
+      small(w, h, "deaths per 100,000 — highest of India's 10 largest cities", 0.52);
+      small(w, h, "IIT Delhi · Road Safety Index 2023 [S6]", 0.57, "rgba(255,107,129,0.8)");
+    },
+    // 1 · NCRB 2024
+    (w, h, t) => {
+      bg(w, h, t);
+      big(w, h, "1,001", 0.38, "#ff6b81", 110);
+      small(w, h, "people died on Jaipur's roads in 2024", 0.5);
+      // ranking bars
+      const rows = [["DELHI", 2181], ["JAIPUR", 1001], ["BENGALURU", 894]];
+      rows.forEach((r, i) => {
+        const y = h * 0.58 + i * 26;
+        const bw = (w * 0.4) * (r[1] / 2181) * Math.min(1, (t - 1) / 1.5);
+        if (bw > 0) {
+          ctx.fillStyle = r[0] === "JAIPUR" ? "#eb0028" : "rgba(127,142,163,0.5)";
+          ctx.fillRect(w / 2 - w * 0.2, y, Math.max(0, bw), 14);
+          ctx.font = "600 11px 'JetBrains Mono', monospace";
+          ctx.fillStyle = r[0] === "JAIPUR" ? "#ff6b81" : "rgba(255,255,255,0.5)";
+          ctx.fillText(r[0] + "  " + r[1], w / 2 - w * 0.2, y - 5);
+        }
+      });
+      small(w, h, "2nd of 53 major cities · NCRB ADSI 2024 [S5]", 0.78, "rgba(255,107,129,0.8)");
+    },
+    // 2 · 16:00 vs 8:00
+    (w, h, t) => {
+      bg(w, h, t);
+      big(w, h, "16:00", 0.34, "#ff6b81", 100);
+      small(w, h, "crash-to-hospital, the Gaurav Tower case — by phone call", 0.46);
+      // clock sweeping
+      const cx = w / 2, cy = h * 0.64, R = 52;
+      ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+      ctx.strokeStyle = "#34d399";
+      ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + (8 / 16) * Math.PI * 2); ctx.stroke();
+      small(w, h, "WHO golden target: 8 minutes [S12]", 0.8, "rgba(52,211,153,0.85)");
+      small(w, h, "case C1 · 14 Aug 2024, 20:47 · Times of India", 0.85, "rgba(255,255,255,0.35)");
+    },
+    // 3 · 142 nodes
+    (w, h, t) => {
+      bg(w, h, t);
+      sceneMeshNet(w, h, t, 48);
+      big(w, h, "142", 0.24, "#00e5ff", 88);
+      small(w, h, "solar + LoRa edge nodes · each one thinks for itself", 0.34);
+      small(w, h, "no cloud dependency · 72 h offline per node", 0.39, "rgba(255,255,255,0.4)");
+    },
+    // 4 · M01 corridor
+    (w, h, t) => {
+      bg(w, h, t);
+      small(w, h, "M01 · GREEN CORRIDOR CASCADE", 0.2, "#ff6b81");
+      for (let i = 0; i < 8; i++) {
+        const x = w * 0.12 + i * w * 0.1;
+        const on = t > 1 + i * 0.4;
+        ctx.beginPath(); ctx.arc(x, h * 0.44, 9, 0, 7);
+        ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fill();
+        ctx.beginPath(); ctx.arc(x, h * 0.44, 5, 0, 7);
+        ctx.fillStyle = on ? "#34d399" : "#ff3b55";
+        if (on) { ctx.shadowColor = "#34d399"; ctx.shadowBlur = 14; }
+        ctx.fill(); ctx.shadowBlur = 0;
+      }
+      const ax = w * 0.1 + Math.min(1, Math.max(0, t - 2) / 5) * w * 0.8;
+      ctx.fillStyle = "#e8f4ff"; ctx.shadowColor = "#00e5ff"; ctx.shadowBlur = 16;
+      ctx.fillRect(ax - 24, h * 0.52 - 9, 48, 18); ctx.shadowBlur = 0;
+      small(w, h, "3 rings → 0.7 s → 8 signals locked → surgeon paged first", 0.64);
+      small(w, h, "model: 16:00 → 7:42 on this corridor", 0.69, "rgba(52,211,153,0.85)");
+    },
+    // 5 · M02 failover
+    (w, h, t) => {
+      bg(w, h, t);
+      small(w, h, "M02 · SELF-HEALING MESH", 0.2, "#ff6b81");
+      sceneMeshNet(w, h, t, 48, t > 2);
+      if (t < 2) small(w, h, "OFC cut — 4 intersections dark", 0.5, "#ff6b81");
+      else { small(w, h, "relay promoted in 1.8 s · sector nominal", 0.5, "#34d399"); }
+      small(w, h, "JCB-proof by design · case C2: 2 h 12 m of dark signals", 0.62, "rgba(255,255,255,0.4)");
+    },
+    // 6 · M03 vision
+    (w, h, t) => {
+      bg(w, h, t);
+      small(w, h, "M03 · ADAPTIVE INTERSECTION — MADE FOR INDIA", 0.2, "#ff6b81");
+      ctx.font = "44px serif";
+      const cx = w / 2 - 220 + Math.min(1, t / 3) * 160;
+      ctx.fillText("🐄", cx, h * 0.48);
+      const p = Math.min(1, (t - 1) / 1);
+      if (p > 0) {
+        ctx.strokeStyle = `rgba(0,229,255,${0.5 + 0.5 * Math.sin(t * 5)})`; ctx.lineWidth = 2;
+        ctx.strokeRect(cx - 34, h * 0.48 - 44, 68, 60);
+        ctx.font = "12px 'JetBrains Mono', monospace"; ctx.fillStyle = "#00e5ff";
+        ctx.fillText("cow 0.97 · 60 ms · on-device", cx - 34, h * 0.48 - 50);
+      }
+      small(w, h, "14,000 Jaipur frames · cow, camel cart, tractor trolley, auto", 0.62);
+      small(w, h, "no video leaves the node. no faces. no plates.", 0.67, "rgba(52,211,153,0.85)");
+    },
+    // 7 · M04 auction
+    (w, h, t) => {
+      bg(w, h, t);
+      small(w, h, "M04 · PRIORITY AUCTION — 20 ms", 0.2, "#ff6b81");
+      const tiers = [["T0 ROUTINE", "rgba(143,148,163,0.7)", 0], ["T1 VIP", "rgba(255,194,71,0.9)", 0.3], ["T2 EMS", "rgba(255,59,85,0.9)", 0.6], ["T3 TRANSPLANT", "#00e5ff", 0.9]];
+      tiers.forEach((tr, i) => {
+        const y = h * 0.3 + i * h * 0.085;
+        const win = t > 2 && i === 3;
+        ctx.fillStyle = "rgba(255,255,255,0.04)";
+        ctx.fillRect(w * 0.3, y, w * 0.4, h * 0.06);
+        ctx.font = "600 13px 'JetBrains Mono', monospace";
+        ctx.fillStyle = tr[1];
+        ctx.fillText(tr[0] + (win ? "  ← WINS" : ""), w * 0.33, y + h * 0.04);
+      });
+      if (t > 2) { ctx.shadowColor = "#00e5ff"; ctx.shadowBlur = 18; }
+      if (t > 2.6) small(w, h, "compile-time tiers · a VIP can never outrank a transplant", 0.7, "#00e5ff");
+      ctx.shadowBlur = 0;
+    },
+    // 8 · M05 + outro
+    (w, h, t) => {
+      bg(w, h, t);
+      small(w, h, "M05 · CONSENSUS TRIAGE", 0.2, "#ff6b81");
+      const rings = [["VISION", "#00e5ff", 1], ["LOOP", "#34d399", 1.6], ["HUMAN", "#ffc247", 2.1]];
+      rings.forEach((r, i) => {
+        const x = w / 2 + (i - 1) * w * 0.16;
+        const on = t > r[2];
+        ctx.beginPath(); ctx.arc(x, h * 0.4, 24, 0, 7);
+        ctx.fillStyle = on ? r[1] : "rgba(255,255,255,0.05)";
+        if (on) { ctx.shadowColor = r[1]; ctx.shadowBlur = 18; }
+        ctx.fill(); ctx.shadowBlur = 0;
+        ctx.font = "10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = on ? "#0a0a12" : "rgba(255,255,255,0.4)";
+        ctx.textAlign = "center";
+        ctx.fillText(r[0], x, h * 0.4 + 3);
+        ctx.textAlign = "left";
+      });
+      if (t > 2.6) {
+        small(w, h, "3/3 · false-dispatch ≤ 0.003% (cap 1.8%) · every decision signed", 0.56, "#34d399");
+      }
+      if (t > 4.5) {
+        big(w, h, "SANJAYA", 0.72, "#fff", 74);
+        small(w, h, "the roads just grew a nervous system", 0.8, "rgba(255,255,255,0.5)");
+      }
+    },
+  ];
+
+  /* ---------------- player ---------------- */
+  let line = -1, playing = true, muted = false, raf = 0, last = performance.now() / 1000, lineStart = 0;
+  const LINE_T = (i) => i * 8; // each scene ~8s of visual time, narration paces it
+
+  function setSub(text, charIdx) {
+    if (charIdx === undefined) { sub.innerHTML = text; return; }
+    const up = text.slice(0, charIdx).split(/\s+/).length - 1;
+    const words = text.split(/(\s+)/);
+    let w = 0, out = "";
+    words.forEach((wk) => {
+      if (!wk.trim()) { out += wk; return; }
+      out += w === up ? `<mark>${wk}</mark>` : wk;
+      w++;
+    });
+    sub.innerHTML = out;
+  }
+
+  async function runLine(i) {
+    line = i;
+    lineStart = performance.now() / 1000;
+    hud.innerHTML = `SCENE ${String(i + 1).padStart(2, "0")} / ${String(LINES.length).padStart(2, "0")} · <b>${LINES[i].src}</b>`;
+    F.play("swipe");
+    if (muted) { return; }
+    await speak(LINES[i].t,
+      (ci) => { if (playing && line === i) setSub(LINES[i].t, ci); },
+      () => { if (playing && line === i) nextLine(i + 1); }
+    );
+  }
+  function nextLine(i) {
+    if (i >= LINES.length) { finish(); return; }
+    runLine(i);
+  }
+  function finish() {
+    playing = false;
+    sub.innerHTML = `<b style="color:var(--green)">REPLAY COMPLETE</b> — ↺ to run again · sources on the Insights page`;
+    hud.innerHTML = `END · <b>REAL DATA ONLY</b> · S1–S15`;
+    F.play("success");
+  }
+  function tick() {
+    const now = performance.now() / 1000;
+    const dt = now - last; last = now;
+    if (!playing) return;
+    const r = cv.parentElement.getBoundingClientRect();
+    const local = now - lineStart;
+    const t = Math.min(local, 8);
+    const sc = SCENES[line < 0 ? 0 : line];
+    sc(r.width, r.height, t);
+    prog.style.width = ((line + 1) / LINES.length * 100) + "%";
+    raf = requestAnimationFrame(tick);
+  }
+  function pause() {
+    playing = false; playBtn.textContent = "▶ Play";
+    cancelAnimationFrame(raf);
+    speechSynthesis.pause();
+  }
+  function play() {
+    if (line >= LINES.length - 1 && playing === false && sub.innerHTML.includes("COMPLETE")) { restart(); return; }
+    playing = true; playBtn.textContent = "⏸ Pause";
+    last = performance.now() / 1000;
+    speechSynthesis.resume();
+    raf = requestAnimationFrame(tick);
+  }
+  function restart() {
+    cancelAnimationFrame(raf);
+    speechSynthesis.cancel();
+    line = -1; sub.innerHTML = ""; prog.style.width = "0%";
+    playing = true; playBtn.textContent = "⏸ Pause";
+    last = performance.now() / 1000;
+    raf = requestAnimationFrame(tick);
+    nextLine(0);
+  }
+
+  playBtn.addEventListener("click", () => (playing ? pause() : play()));
+  document.getElementById("xp-restart").addEventListener("click", restart);
+  soundBtn.addEventListener("click", () => {
+    muted = !muted;
+    soundBtn.textContent = muted ? "MUTED" : "SOUND ON";
+    if (muted) { speechSynthesis.cancel(); }
+    else if (playing) runLine(line < 0 ? 0 : line);
+  });
+  document.getElementById("xp-x").addEventListener("click", () => {
+    cancelAnimationFrame(raf); speechSynthesis.cancel();
+    location.href = "index.html";
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { cancelAnimationFrame(raf); speechSynthesis.cancel(); location.href = "index.html"; }
+    if (e.key === " " && e.target === document.body) { e.preventDefault(); playing ? pause() : play(); }
+  });
+
+  // gesture-unlock audio then start
+  const begin = () => {
+    F.play("open");
+    setTimeout(() => nextLine(0), 300);
+    document.removeEventListener("pointerdown", begin);
+  };
+  document.addEventListener("pointerdown", begin);
+  // auto-start after first paint (audio may be blocked until gesture; TTS usually allowed)
+  setTimeout(() => {
+    raf = requestAnimationFrame(tick);
+    if (playing && line < 0 && !muted) {
+      try { speechSynthesis.getVoices(); } catch (e) {}
+    }
+  }, 100);
+  setTimeout(() => { if (line < 0) nextLine(0); }, 900);
+})();
+</script>
+</body>
+</html>

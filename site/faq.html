@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="faq" data-video="assets/video/faq.mp4" data-ambient="core">
+
+<section class="hero" style="min-height:48vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">Asked, answered, no hand-waving</span></div>
+    <h1>Fair questions, <span class="text-shine">straight answers.</span></h1>
+    <p class="sub">Written by Aryan Singh (FAQ &amp; T&amp;C owner). If we say "model", we mean a model. If we say "measured", the test or endpoint is linked.</p>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap" style="max-width:920px" id="faq-list"></div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script>
+(function () {
+  const FAQ = [
+    ["What exactly is SANJAYA, in one sentence?",
+     "A decentralized, edge-AI traffic-management system for Jaipur: 142 solar+LoRa nodes that detect crashes in under a second, lock green corridors, self-heal when the network breaks, and settle traffic priority by a compile-time tier table — with every decision signed and replayable."],
+    ["Is this deployed anywhere?",
+     "No. It is a SIH 2025 pilot design. What is real and working: the Go engine (21/21 tests passing), the full 142-node Jaipur graph, the signed logbook, the HTTP API, and every simulation on this site. What is not yet built: the physical nodes, the fine-tuned camera model's first 90 days of field data, and a live traffic-signal integration. We label each of these wherever it appears."],
+    ["Where do all the numbers come from?",
+     "Fifteen sources — MoRTH 2023, NCRB ADSI 2023 and 2024, IIT Delhi TRIP-C 2023, WHO, LoRa Alliance — embedded in js/data.js with IDs S1–S15. The Insights page renders charts live from that data and links every source. Modelled figures (corridor time savings, false-dispatch probability) are computed in the Go backend and labelled as models."],
+    ["Why not just use existing traffic signals + a control room?",
+     "The case file is the argument. In C1 the corridor took 16 minutes because every step was a phone call. In C2, cutting one fibre killed four intersections for 2 h 12 m. Central control rooms are the single point of failure. SANJAYA is the opposite architecture: no node depends on the cloud, and the cloud is only an archive."],
+    ["How is this 'hack-proof'?",
+     "It isn't '100%' — nothing is. What it does: ed25519 signing on every heartbeat and decision, an append-only hash-chained log (tamper-evident, replayable), a 10 req/s token-bucket rate limit, a 64 KB body cap, a strict Content-Security-Policy, signed OTA with revocation, and no video storage to exfiltrate. The honest threat model, including what we did NOT do (no physical tamper resistance yet, no formal verification), is in docs/threat-model.md."],
+    ["Do the cameras record faces or number plates?",
+     "No. Frames are processed and dropped in the same cycle. The M03 pipeline outputs class + confidence + position — nothing else. No facial recognition, no ANPR, no cloud upload of imagery. This is a hard constraint written into the Terms, §Privacy."],
+    ["Who decides who gets priority — a person in a control room?",
+     "No person. The tier table (routine < VIP < emergency < transplant) is a compile-time constant in the Go engine. A VIP cannot be boosted by a phone call; the only way to change the table is to rewrite, re-sign and redeploy the firmware. Every settlement is signed and logged, so the decision is auditable after the fact — which is exactly what the C4 organ run needed."],
+    ["What happens if the system is wrong about a crash?",
+     "Three independent rings (vision, loop, human) must agree, and the joint probability must clear 99.7%. The Monte-Carlo over the ring error model puts false dispatch at ~0.03% against a 1.8% cap. If only two rings agree, no unit moves — and the refusal is logged, so the margin is provable, not claimed."],
+    ["Why 142 nodes? Why those roads?",
+     "The graph covers the pilot arterials: the ring road, Sikar Road, Ajmer Road, Delhi Road, Agra Road, JLN Marg, Tonk Road and MI Road, with 7 gateways. 135 signal nodes + 7 gateways at ≈₹18,000 fully loaded ≈ ₹25.5 lakh — the pilot capex in the data sheet. It is a schematic deployment, and the map page says so."],
+    ["What runs the AI, and where does the data go?",
+     "On-device: an INT8-quantised classifier (60 ms/frame) on a Jetson-class board at each node. Detection metadata (class, confidence, position, timestamp, signature) travels over LoRa to the nearest gateway and then into the signed log. Raw video never leaves the node."],
+    ["Is the map accurate?",
+     "It is a schematic: the node graph is real (it is the exact graph the Go engine runs Dijkstra on), placed on the real road pattern, but not to survey scale. The map page labels this in the legend and in the hero."],
+    ["How was the deep voiceover made?",
+     "Synthesized speech (TTS), generated for the demo narration. Where a pre-baked clip exists the player uses it with the audio clock driving the subtitles; otherwise it falls back to in-browser TTS with word-level boundary events driving the subtitles — so the text always matches what you hear."],
+    ["What will the pilot actually change, in 90 days?",
+     "Measurement. The ring error figures (sensitivities 0.94/0.90/0.86, FP rates 0.10/0.05/0.02) are design assumptions; 90 days of field data replace them with measured values and re-tune the 99.7% threshold. The architecture is deliberately assumption-transparent: every knob is a named constant, not a magic number."],
+    ["Why the name SANJAYA?",
+     "Sanjaya was the charioteer of the Pandavas in the Mahabharata — the one who controlled the vehicle in the storm while the riders fought. A system that holds the road steady while everything else happens. It also reads as 'संजय' — the one who sees."],
+  ];
+  const list = document.getElementById("faq-list");
+  list.innerHTML = FAQ.map((f, i) => `
+    <details class="faq-item section-reveal" ${i < 3 ? "open" : ""}>
+      <summary>${f[0]}<span class="faq-x">+</span></summary>
+      <p>${f[1]}</p>
+    </details>`).join("");
+  list.querySelectorAll("details").forEach((d) => {
+    d.addEventListener("toggle", () => {
+      d.querySelector(".faq-x").textContent = d.open ? "−" : "+";
+      F.play("tick");
+    });
+  });
+})();
+</script>
+</body>
+</html>

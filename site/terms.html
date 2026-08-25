@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms & Conditions — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="terms" data-video="assets/video/terms.mp4" data-ambient="core">
+
+<section class="hero" style="min-height:48vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">Terms · Privacy · Limitations</span></div>
+    <h1>The fine print, <span class="text-shine">without the fine print</span></h1>
+    <p class="sub">Drafted for the SIH 2025 submission (owner: Aryan Singh). Version 1.0 · 25 Aug 2026. This is a project document, not legal advice — and it deliberately states what the system is NOT.</p>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap" style="max-width:880px">
+
+    <div class="glass section-reveal" style="padding:26px 30px;margin-bottom:20px">
+      <h2 style="font-size:20px;color:var(--red-soft)">1 · What SANJAYA is (and is not)</h2>
+      <p style="font-size:14px;color:var(--txt-2);margin-top:10px">
+        SANJAYA is a Smart India Hackathon 2025 project prototype: an
+        edge-native, decentralized traffic-management and emergency-corridor
+        system designed for a Jaipur pilot. As of this version it comprises a
+        working Go engine, a 142-node schematic deployment graph, a signed
+        decision logbook, an HTTP API, a demonstration website and simulation
+        environments. <b style="color:#fff">It is not yet deployed on public
+        roads.</b> No production traffic signal is under its control, no
+        hospital is connected to it, and no real emergency dispatch has been
+        issued by it. Any statement on this site to the contrary would be a
+        bug, not a feature.
+      </p>
+    </div>
+
+    <div class="glass section-reveal" style="padding:26px 30px;margin-bottom:20px" id="privacy">
+      <h2 style="font-size:20px;color:var(--red-soft)">2 · Privacy & data (the short version: almost nothing is collected)</h2>
+      <ul class="terms-list">
+        <li><b>No video is stored or transmitted.</b> M03 frames are processed on-device and dropped in the same cycle. Only class, confidence, position, timestamp and signature travel onward.</li>
+        <li><b>No facial recognition. No ANPR.</b> Not in the current design, not as an upgrade path. These are excluded by policy, documented in the threat model.</li>
+        <li><b>Node heartbeats</b> carry device identity, battery, RSSI and a signature. They identify infrastructure, not people.</li>
+        <li><b>Bystader pings</b> (the human ring) are optional, geofenced (50 m), verified by OTP, and discarded after the consensus decision. A bystander who never taps the hotline is invisible to the system.</li>
+        <li><b>Hospital load data</b> (beds, blood bank) is coarse operational state for load balancing, not patient data.</li>
+        <li><b>The signed decision log</b> stores what the system decided and why. It is append-only and tamper-evident, and is designed to be RTI-answerable: "why was this signal green for that vehicle at that time?"</li>
+        <li><b>This website</b> uses no analytics trackers and no third-party cookies. The only local state is the sound preference and the cookie-consent choice, kept in your browser.</li>
+      </ul>
+    </div>
+
+    <div class="glass section-reveal" style="padding:26px 30px;margin-bottom:20px">
+      <h2 style="font-size:20px;color:var(--red-soft)">3 · Modelled figures, stated honestly</h2>
+      <ul class="terms-list">
+        <li>Corridor time savings (e.g. 16:00 → 7:42) are <b>engine model outputs</b> built on published manual-response times, not measured field trials.</li>
+        <li>The 3-ring consensus error figures (sensitivities 0.94 / 0.90 / 0.86; false-positive rates 0.10 / 0.05 / 0.02; correlation ρ = 0.35) are <b>design assumptions</b>, named constants in <span class="font-mono">backend/consensus.go</span>, to be replaced by measured values from the first 90 days of pilot data.</li>
+        <li>The false-dispatch figure (≈0.03% against a 1.8% cap) is a Monte-Carlo bound over those assumptions — a mathematical result, not an observation.</li>
+        <li>Node BOM (≈₹18,000 fully loaded) is a <b>current-market cost estimate</b> for the listed COTS hardware, not a procurement quote.</li>
+        <li>The Jaipur map is a <b>schematic</b> deployment geometry, not a survey. Node coordinates are placement intent.</li>
+        <li>All statistics (deaths, accidents, rates) are <b>government-published</b> (MoRTH, NCRB, IIT Delhi TRIP-C) with sources S1–S15 on the Insights page.</li>
+      </ul>
+    </div>
+
+    <div class="glass section-reveal" style="padding:26px 30px;margin-bottom:20px">
+      <h2 style="font-size:20px;color:var(--red-soft)">4 · Security stance, stated honestly</h2>
+      <ul class="terms-list">
+        <li>Every decision and heartbeat is <b>ed25519-signed</b>; the log is <b>append-only and hash-chained</b> (tamper-evident, replayable, RTI-friendly).</li>
+        <li>The API applies a <b>10 req/s token-bucket rate limit</b>, a <b>64 KB body cap</b> and a strict <b>Content-Security-Policy</b>.</li>
+        <li>Firmware updates are <b>signed OTA with key revocation</b>; a compromised node cannot impersonate the mesh (signed heartbeats).</li>
+        <li><b>What we did not do</b> (and will not claim): physical tamper-resistance of the node enclosure, formal verification of the consensus, resistance to a physically compromised gateway beyond log-detection. The full model, including the attack tree, is in <span class="font-mono">docs/threat-model.md</span>. We would rather list our gaps than promise "100% hack-proof".</li>
+      </ul>
+    </div>
+
+    <div class="glass section-reveal" style="padding:26px 30px;margin-bottom:20px">
+      <h2 style="font-size:20px;color:var(--red-soft)">5 · Use of this site & IP</h2>
+      <ul class="terms-list">
+        <li>Site content (design, copy, engine, data sheet) is the team's SIH 2025 submission work. Statistical data belongs to its publishers; we cite, we do not claim it.</li>
+        <li>Demonstration simulations use synthetic frames and modelled scenarios. The five anchor incidents are drawn from public reporting (see the case file); if any named individual or entity objects to their inclusion, contact the team and the entry will be reviewed and amended or withdrawn.</li>
+        <li>Video loops are from Mixkit (free license, no attribution required); fonts are self-hosted open licenses; background music is generated in-browser by WebAudio (no samples).</li>
+        <li>By interacting with the console page you issue requests to a demonstration engine. It has no side effects beyond its own signed log.</li>
+      </ul>
+    </div>
+
+    <div class="glass section-reveal" style="padding:26px 30px;margin-bottom:20px">
+      <h2 style="font-size:20px;color:var(--red-soft)">6 · Limitation of responsibility</h2>
+      <p style="font-size:14px;color:var(--txt-2);margin-top:10px">
+        This is an academic prototype. It provides no warranty of any kind,
+        expressed or implied, including fitness for traffic control or
+        medical dispatch. No decision made by the demonstration engine has
+        any legal or operational effect anywhere. If this system is ever
+        deployed, it will do so under the competent traffic and health
+        authorities of Rajasthan, with their protocols superseding this
+        document.
+      </p>
+    </div>
+
+    <div class="glass section-reveal" style="padding:26px 30px;margin-bottom:20px">
+      <h2 style="font-size:20px;color:var(--red-soft)">7 · Contact</h2>
+      <p style="font-size:14px;color:var(--txt-2);margin-top:10px">
+        Corrections, objections or press queries: the team page lists the
+        owners. Data corrections are the fastest route — if a cited figure is
+        wrong, we will fix the data sheet and every chart, in this order.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+</body>
+</html>

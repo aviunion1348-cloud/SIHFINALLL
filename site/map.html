@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Jaipur Map — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+<script src="js/graph.js"></script>
+</head>
+<body data-page="map" data-video="assets/video/map.mp4" data-ambient="data">
+
+<section class="hero" style="min-height:48vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">The network, on the ground</span></div>
+    <h1>Jaipur, with <span class="text-shine">142 eyes and 5 hospitals</span></h1>
+    <p class="sub">
+      This is the real node graph the Go engine runs Dijkstra on —
+      <b>142 edge nodes</b> and <b>173 LoRa links</b> over the city's core
+      arterials. It is a <b>schematic</b> (labelled as such): nodes sit on the
+      real road pattern, but the map is not to survey scale. Hover anything.
+    </p>
+    <div class="cta-row">
+      <button class="btn btn-primary" id="btn-c1">Route the crash corridor (C1 → SMS)</button>
+      <button class="btn btn-cyan" id="btn-c4">Route the organ run (MGH → SMS)</button>
+      <button class="btn btn-ghost" id="btn-clear">Clear routes</button>
+    </div>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap">
+    <div class="glass section-reveal" style="padding:0;overflow:hidden">
+      <div class="bar-top">
+        <span class="ttl" id="map-ttl">JAIPUR CORE · 142 nodes · 173 links</span>
+        <div class="st">
+          <button class="btn btn-ghost btn-sm" data-layer="links" data-on="1">Links</button>
+          <button class="btn btn-ghost btn-sm" data-layer="nodes" data-on="1">Nodes</button>
+          <button class="btn btn-ghost btn-sm" data-layer="route" data-on="1">Route</button>
+          <button class="btn btn-ghost btn-sm" data-layer="hosp" data-on="1">Hospitals</button>
+        </div>
+      </div>
+      <div style="position:relative">
+        <svg id="jmap" style="display:block;width:100%;height:auto"></svg>
+        <div id="map-tip" style="position:absolute;pointer-events:none;background:rgba(8,8,16,0.94);border:1px solid var(--line);padding:8px 12px;font-size:12px;color:var(--txt-2);display:none;max-width:280px;border-radius:6px;z-index:5"></div>
+      </div>
+      <div style="padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;font-size:11.5px;color:var(--txt-3)">
+        <span><span style="color:var(--red)">●</span> trauma hospital</span>
+        <span><span style="color:var(--cyan)">●</span> signal node</span>
+        <span><span style="color:var(--amber)">◆</span> gateway (WAN/LoRa uplink)</span>
+        <span><span style="color:var(--green)">—</span> live Dijkstra route (in-browser)</span>
+        <span>schematic · not to survey scale · same graph the Go engine embeds</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="grid g3" id="map-cards"></div>
+  </div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script>
+(function () {
+  const G = window.SJ_GRAPH;
+  const svg = document.getElementById("jmap");
+  const tip = document.getElementById("map-tip");
+  const W = G.space.w, H = G.space.h;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+
+  const byId = {};
+  G.nodes.forEach((n) => byId[n.id] = n);
+  const adj = {};
+  G.nodes.forEach((n) => (adj[n.id] = []));
+  G.edges.forEach(([a, b]) => {
+    const A = byId[a], B = byId[b];
+    if (!A || !B) return;
+    const w = Math.hypot(A.x - B.x, A.y - B.y) || 1;
+    adj[a].push([b, w]); adj[b].push([a, w]);
+  });
+
+  // Dijkstra (same algorithm family as backend/graph.go)
+  function dijkstra(src, dst) {
+    const INF = Infinity, dist = {}, prev = {};
+    const open = new Set(G.nodes.map((n) => n.id));
+    G.nodes.forEach((n) => (dist[n.id] = INF));
+    dist[src] = 0;
+    while (open.size) {
+      let u = null, best = INF;
+      open.forEach((id) => { if (dist[id] < best) { best = dist[id]; u = id; } });
+      if (u === null || best === INF) break;
+      if (u === dst) break;
+      open.delete(u);
+      (adj[u] || []).forEach(([v, w]) => {
+        if (open.has(v) && dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = u; }
+      });
+    }
+    if (dist[dst] === INF) return { ids: [], km: 0 };
+    const ids = [];
+    let cur = dst, guard = 0;
+    while (cur && guard++ < G.nodes.length) { ids.unshift(cur); cur = prev[cur]; }
+    // schematic km: 1000 units ≈ 10 km
+    return { ids, km: (dist[dst] / 100).toFixed(1) };
+  }
+
+  const gLink = el("g", {}, svg);
+  const gRoute = el("g", {}, svg);
+  const gNode = el("g", {}, svg);
+  const gHosp = el("g", {}, svg);
+  const gLabel = el("g", {}, svg);
+
+  el("circle", { cx: W / 2, cy: H / 2, r: 300, fill: "none", stroke: "rgba(255,255,255,0.08)", "stroke-dasharray": "4 6" }, gLink);
+  el("circle", { cx: W / 2, cy: H / 2, r: 480, fill: "none", stroke: "rgba(255,255,255,0.05)", "stroke-dasharray": "4 6" }, gLink);
+
+  G.edges.forEach(([a, b]) => {
+    const A = byId[a], B = byId[b];
+    if (!A || !B) return;
+    el("line", { x1: A.x, y1: A.y, x2: B.x, y2: B.y, stroke: "rgba(127,142,163,0.14)", "stroke-width": 1.2 }, gLink);
+  });
+
+  G.nodes.forEach((n) => {
+    const isGw = n.kind === "gateway";
+    const d = el("circle", {
+      cx: n.x, cy: n.y, r: isGw ? 5 : 2.6,
+      fill: isGw ? "var(--amber)" : "rgba(0,229,255,0.75)",
+    }, gNode);
+    if (isGw) d.setAttribute("stroke", "rgba(255,194,71,0.4)"), d.setAttribute("stroke-width", 4);
+    d.style.cursor = "pointer";
+    d.addEventListener("mouseenter", () => {
+      tip.style.display = "block";
+      tip.innerHTML = `<b style="color:#fff">${n.id}</b> · ${n.kind}${n.name ? " · " + n.name : ""}<br>${n.arterial} arterial · battery ${n.bat}% · solar ${n.solar} W · RSSI ${n.rssi} dBm`;
+    });
+    d.addEventListener("mousemove", (ev) => {
+      const r = svg.parentElement.getBoundingClientRect();
+      tip.style.left = (ev.clientX - r.left + 14) + "px";
+      tip.style.top = (ev.clientY - r.top + 10) + "px";
+    });
+    d.addEventListener("mouseleave", () => (tip.style.display = "none"));
+  });
+
+  G.hospitals.forEach((n) => {
+    const g = el("g", {}, gHosp);
+    el("circle", { cx: n.x, cy: n.y, r: 13, fill: "rgba(235,0,40,0.14)" }, g);
+    el("circle", { cx: n.x, cy: n.y, r: 7, fill: n.trauma ? "var(--red)" : "rgba(235,0,40,0.55)" }, g);
+    el("text", { x: n.x, y: n.y + 3, "text-anchor": "middle", fill: "#fff", style: "font:700 8px 'JetBrains Mono',monospace" }, g).textContent = "H";
+    el("text", { x: n.x, y: n.y - 18, "text-anchor": "middle", fill: n.trauma ? "var(--red-soft)" : "var(--txt-2)", style: `font:${n.trauma ? 700 : 500} 11px 'Archivo',sans-serif` }, g).textContent = n.name.split(" ")[0];
+    g.style.cursor = "pointer";
+    g.addEventListener("mouseenter", () => {
+      tip.style.display = "block";
+      tip.innerHTML = `<b style="color:var(--red-soft)">${n.name}</b><br>${n.trauma ? "Trauma-capable · load-balanced by M05" : "General · relieves trauma load"}`;
+    });
+    g.addEventListener("mousemove", (ev) => {
+      const r = svg.parentElement.getBoundingClientRect();
+      tip.style.left = (ev.clientX - r.left + 14) + "px";
+      tip.style.top = (ev.clientY - r.top + 10) + "px";
+    });
+    g.addEventListener("mouseleave", () => (tip.style.display = "none"));
+  });
+
+  // landmark labels
+  const labels = [
+    ["OLD CITY", W / 2 - 30, H / 2 - 34],
+    ["JHOTWARA", 360, 150], ["JAGATPURA", 600, 150],
+    ["SIKAR RD", 660, 280], ["MANSI RD", 740, 400],
+    ["BYPASS / JLN", 380, 760], ["TONK RD", 430, 700],
+    ["VAISHALI NAGAR", 220, 380], ["AIRPORT", 640, 700],
+  ];
+  labels.forEach((l) => {
+    el("text", { x: l[1], y: l[2], fill: "rgba(255,255,255,0.26)", style: "font:700 12px 'Archivo Expanded',sans-serif;letter-spacing:2px" }, gLabel).textContent = l[0];
+  });
+
+  // case markers
+  G.cases.forEach((c) => {
+    const g = el("g", {}, gHosp);
+    el("circle", { cx: c.x, cy: c.y, r: 5, fill: "none", stroke: "var(--red)", "stroke-width": 1.5, opacity: 0.8 }, g);
+    el("text", { x: c.x, y: c.y - 8, "text-anchor": "middle", fill: "var(--red-soft)", style: "font:600 9px 'JetBrains Mono',monospace" }, g).textContent = c.id;
+    g.style.cursor = "pointer";
+    g.addEventListener("mouseenter", () => {
+      tip.style.display = "block";
+      tip.innerHTML = `<b style="color:var(--red-soft)">${c.id}</b> · ${c.label}<br><span style="color:var(--txt-3)">anchor case — see the case file</span>`;
+    });
+    g.addEventListener("mousemove", (ev) => {
+      const r = svg.parentElement.getBoundingClientRect();
+      tip.style.left = (ev.clientX - r.left + 14) + "px";
+      tip.style.top = (ev.clientY - r.top + 10) + "px";
+    });
+    g.addEventListener("mouseleave", () => (tip.style.display = "none"));
+  });
+
+  // route rendering
+  function nearestNode(x, y) {
+    let best = null, bd = Infinity;
+    G.nodes.forEach((n) => { const d = Math.hypot(n.x - x, n.y - y); if (d < bd) { bd = d; best = n; } });
+    return best;
+  }
+  function drawRoute(fromId, toId, label) {
+    const r = dijkstra(fromId, toId);
+    gRoute.innerHTML = "";
+    if (!r.ids.length) return;
+    for (let i = 0; i < r.ids.length - 1; i++) {
+      const A = byId[r.ids[i]], B = byId[r.ids[i + 1]];
+      const ln = el("line", { x1: A.x, y1: A.y, x2: B.x, y2: B.y, stroke: "var(--green)", "stroke-width": 4, "stroke-linecap": "round", opacity: 0.9 }, gRoute);
+      el("circle", { cx: A.x, cy: A.y, r: 3, fill: "var(--green)" }, gRoute);
+    }
+    const end = byId[r.ids[r.ids.length - 1]];
+    el("circle", { cx: end.x, cy: end.y, r: 8, fill: "none", stroke: "var(--green)", "stroke-width": 2 }, gRoute);
+    document.getElementById("map-ttl").textContent =
+      `ROUTE ${label} · ${r.ids.length} nodes · ${r.km} km (schematic) · computed in-browser by Dijkstra`;
+  }
+  document.getElementById("btn-c1").addEventListener("click", () => {
+    F.play("swipe");
+    const a = nearestNode(455, 455), b = G.hospitals.find((h) => h.id === "SMS");
+    const an = nearestNode(b.x, b.y);
+    drawRoute(a.id, an.id, "C1→SMS");
+  });
+  document.getElementById("btn-c4").addEventListener("click", () => {
+    F.play("swipe");
+    const a = nearestNode(500, 500), b = G.hospitals.find((h) => h.id === "SMS");
+    const an = nearestNode(b.x, b.y);
+    drawRoute(a.id, an.id, "MGH→SMS organ run");
+  });
+  document.getElementById("btn-clear").addEventListener("click", () => {
+    F.play("tick");
+    gRoute.innerHTML = "";
+    document.getElementById("map-ttl").textContent = "JAIPUR CORE · 142 nodes · 173 links";
+  });
+
+  const layers = { links: gLink, nodes: gNode, route: gRoute, hosp: gHosp };
+  document.querySelectorAll("[data-layer]").forEach((b) => {
+    b.style.borderColor = "var(--cyan)"; b.style.color = "var(--cyan)";
+    b.addEventListener("click", () => {
+      const on = b.dataset.on === "1";
+      b.dataset.on = on ? "0" : "1";
+      b.style.borderColor = on ? "var(--line)" : "var(--cyan)";
+      b.style.color = on ? "var(--txt-3)" : "var(--cyan)";
+      layers[b.dataset.layer].style.display = on ? "none" : "";
+      F.play("tick");
+    });
+  });
+
+  document.getElementById("map-cards").innerHTML = `
+    <div class="card" style="padding:26px">
+      <div class="label-cap red" style="margin-bottom:10px">What a node is</div>
+      <p style="font-size:13.5px;color:var(--txt-2)">
+        A solar-powered box on a streetlight pole: a camera, a loop reader,
+        a LoRa radio, a speaker and a small AI board. It talks to its
+        neighbours, not to a central server. Each cyan dot is one of those
+        boxes — <b style="color:#fff">135 signal nodes + 7 gateways</b>,
+        at ≈₹18,000 fully loaded.
+      </p>
+    </div>
+    <div class="card" style="padding:26px">
+      <div class="label-cap red" style="margin-bottom:10px">What a route is</div>
+      <p style="font-size:13.5px;color:var(--txt-2)">
+        Press a route button and the green line is <b style="color:#fff">computed
+        in your browser right now</b> — Dijkstra over the same 142-node graph
+        the Go engine embeds. That is the crash corridor (C1→SMS) and the organ
+        run (MGH→SMS) drawn live, not a static picture.
+      </p>
+    </div>
+    <div class="card" style="padding:26px">
+      <div class="label-cap red" style="margin-bottom:10px">Why these hospitals</div>
+      <p style="font-size:13.5px;color:var(--txt-2)">
+        SMS and MG are the two <b style="color:var(--red-soft)">trauma-capable</b>
+        doors (red). JK Lon, Fortis and Khatipura are general hospitals that
+        the M05 load-balancer uses to shed non-trauma load so the trauma bays
+        stay free. Catchment is the graph's own shortest paths — the same
+        Dijkstra, not a hand-drawn circle.
+      </p>
+    </div>`;
+})();
+</script>
+</body>
+</html>

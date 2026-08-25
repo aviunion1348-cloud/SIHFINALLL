@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M05 · Consensus Triage — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="m05" data-video="assets/video/m05.mp4" data-ambient="triage">
+
+<section class="hero" style="min-height:60vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">M05 · Module 05 / 05</span></div>
+    <h1>Consensus triage: <span class="text-shine">three rings, one dispatch</span></h1>
+    <p class="sub">
+      Vision, induction loop and a bystander vote. Three independent rings must
+      agree before a single unit moves — and if only two agree, the system
+      refuses, on the record. Hospital choice is live bed load, not a pin on a
+      map.
+    </p>
+    <div class="cta-row">
+      <button class="btn btn-primary btn-lg" data-demo="m05">▶ Play demo — narrated replay</button>
+      <a class="btn btn-ghost btn-lg" href="#live">Try to trick it</a>
+    </div>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap">
+    <div class="grid g2 mod-hero" style="margin-bottom:60px">
+      <div class="incident section-reveal">
+        <div class="when">22 Nov 2024 · 22:15 · Bypass corridor</div>
+        <h3>The eleven minutes nobody confirmed</h3>
+        <p>
+          A two-wheeler crossed on red and was struck. In the old system,
+          confirmation took <b style="color:#fff">eleven minutes</b> — a
+          bystander call, a patrol dispatch, a second patrol verifying.
+          The rider's outcome hinged on minutes the system simply did not have.
+        </p>
+        <div class="src">Source: local reporting, team case file R11</div>
+      </div>
+      <div class="glass section-reveal" style="padding:28px">
+        <div class="label-cap red" style="margin-bottom:14px">The mechanism</div>
+        <p style="font-size:14.5px;color:var(--txt-2)">
+          Three rings fire on one fused event: <b style="color:#fff">vision</b>
+          (what it saw), <b style="color:#fff">loop</b> (what the road felt)
+          and <b style="color:#fff">human</b> (a geofenced bystander ping with
+          OTP). Joint probability must clear <b style="color:var(--cyan)">99.7%</b>.
+          A Monte-Carlo over the ring error model puts the false-dispatch rate
+          at <b style="color:#fff">≈ 0.03%</b> — the cap is 1.8% and the log
+          proves the margin (60× headroom).
+        </p>
+        <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag cyan">3/3 rings · ≥ 99.7%</span>
+          <span class="tag cyan">4-hospital load balance</span>
+          <span class="tag red">refusals are logged</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps section-reveal" style="margin-bottom:60px">
+      <div class="step"><div class="n">1</div><div><h4>Ring 1 · Vision</h4><p>The M03 classifier sees the event: impact, vehicle down, or a person motionless in the carriageway. Confidence 0.999 in the test set. Alone, it is only a ring.</p><div class="meta"><span class="tag">INT8 · edge-only</span></div></div></div>
+      <div class="step"><div class="n">2</div><div><h4>Ring 2 · Loop</h4><p>The inductive loop under the road feels the mass shift: a 0.995 delta on the magnetometer channel. A camera can be fooled by a shadow; the loop cannot be fooled by light.</p><div class="meta"><span class="tag">physical, not optical</span></div></div></div>
+      <div class="step"><div class="n">3</div><div><h4>Ring 3 · Human</h4><p>A bystander within 50 m taps the hotline (SMS/IVR/WhatsApp — no app install). An OTP in Hindi or English confirms the human. This ring is the anti-hallucination floor.</p><div class="meta"><span class="tag cyan">OTP-verified</span></div></div></div>
+      <div class="step"><div class="n">4</div><div><h4>Fuse, then dispatch</h4><p>Mean confidence ≥ 99.7% → dispatch. One agentic unit: nearest EMS, corridor from the M01 planner, hospital from the M05 load balancer (SMS/MG/KHP/DHC live load), surgeon paged, bed manager updated. Every refusal is signed and stored.</p><div class="meta"><span class="tag red">false-dispatch ≤ 1.8% cap</span></div></div></div>
+    </div>
+
+    <div id="live">
+      <div class="section-title section-reveal">
+        <span class="idx">LIVE</span>
+        <h2>Try to trick it</h2>
+        <span class="note">the same error model as the Go engine</span>
+      </div>
+      <div class="sim-frame section-reveal" data-sim="triage">
+        <div class="bar-top">
+          <span class="ttl">M05 · 3-ring consensus · triage state machine</span>
+          <div class="st"><span class="live-pill" data-live-pill><span class="dot"></span>TRIAGE</span></div>
+        </div>
+        <div class="sim-ctl" style="border-bottom:1px solid var(--line)">
+          <span class="label-cap" style="margin-right:6px">FIRE RING</span>
+          <button class="btn btn-ghost btn-sm" data-ring="vision">👁 vision (0.999)</button>
+          <button class="btn btn-ghost btn-sm" data-ring="loop">〰 loop (0.995)</button>
+          <button class="btn btn-ghost btn-sm" data-ring="human">📟 human (0.998)</button>
+          <span style="width:1px;height:22px;background:var(--line);margin:0 4px"></span>
+          <button class="btn btn-primary btn-sm" data-ctl="monte">Monte-Carlo 100,000 trials</button>
+          <button class="btn btn-ghost btn-sm" data-ctl="reset">Reset</button>
+        </div>
+        <div style="padding:18px 20px;border-bottom:1px solid var(--line);font-size:14px" data-out="verdict"></div>
+        <div style="padding:10px 20px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--txt-2)" data-out="fp"></div>
+        <div class="sim-log"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="grid g3 section-reveal">
+      <div class="stat"><div class="v">≈ 0.03%</div><div class="k">engine false-dispatch rate (0.0003) — 60× inside the 1.8% cap</div></div>
+      <div class="stat"><div class="v">4 hospitals</div><div class="k">SMS · MG · Khatipura · District Hospital, balanced by live trauma load</div></div>
+      <div class="stat"><div class="v">4:12</div><div class="k">impact-to-doors on the bypass case, modelled vs 11:00 manual confirm</div></div>
+    </div>
+    <div class="note-box section-reveal" style="margin-top:26px">
+      <b>Honesty note</b>
+      The ring error figures (sensitivities 0.94/0.90/0.86, false-positive
+      rates 0.10/0.05/0.02) are <b>design assumptions</b>, made explicit and
+      re-derivable in <span class="font-mono">backend/consensus.go</span> —
+      they will be replaced by measured figures as the pilot's first
+      90 days of data arrive. The correlation coefficient (ρ = 0.35) is the
+      conservative choice; the engine's bound is stricter than independence.
+    </div>
+  </div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script src="js/demo-player.js"></script>
+<script src="js/sims.js"></script>
+<script>
+document.querySelector("[data-demo=m05]").addEventListener("click", () => window.openDemo("m05"));
+</script>
+</body>
+</html>

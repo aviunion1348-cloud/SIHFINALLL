@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="team" data-video="assets/video/team.mp4" data-ambient="core">
+
+<section class="hero" style="min-height:52vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">The people behind the road</span></div>
+    <h1>Six people. <span class="text-shine">One nervous system.</span></h1>
+    <p class="sub">
+      Click any description to edit it inline — this page is built for the
+      team to finish with its own words.
+    </p>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap" id="team-grid"></div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script>
+(function () {
+  const D = window.SJ_DATA;
+  const grid = document.getElementById("team-grid");
+  grid.innerHTML = D.team.map((m, i) => `
+    <div class="glass section-reveal" style="padding:28px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:-30px;right:-6px;font-family:var(--font-display);font-size:120px;color:rgba(255,255,255,0.03);line-height:1">${String(i + 1).padStart(2, "0")}</div>
+      <div class="label-cap red" style="margin-bottom:8px">MEMBER ${String(i + 1).padStart(2, "0")}</div>
+      <h3 style="font-size:24px;color:#fff">${m.name}</h3>
+      <div style="font-size:13px;color:var(--cyan);margin:6px 0 16px;font-family:var(--font-mono)">${m.role}</div>
+      <div contenteditable="true" data-bio="${i}"
+           style="font-size:14px;color:var(--txt-2);line-height:1.65;min-height:90px;outline:none;border-bottom:1px dashed var(--line);padding-bottom:12px;transition:border-color .2s"
+           onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor=''">${m.bio}</div>
+      <div style="margin-top:12px;font-size:10.5px;color:var(--txt-3);font-family:var(--font-mono)">click the paragraph to edit · saved to this page only</div>
+    </div>`).join("");
+})();
+</script>
+</body>
+</html>

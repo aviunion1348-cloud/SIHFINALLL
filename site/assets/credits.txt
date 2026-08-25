@@ -1,0 +1,31 @@
+SANJAYA v10 — video loop credits
+================================
+All loops are free stock footage from Mixkit (mixkit.co), Mixkit license
+("Use it for anything. Just don't sell the assets. No attribution required — we credit anyway").
+
+Each page now has its OWN dedicated loop (no page reuses another page's video).
+
+File              Page(s) served                 Mixkit source (free stock video)
+--------------    ----------------------------   ---------------------------------
+hero.mp4          index (hero)                   mixkit.co (city traffic loop)
+modules.mp4       modules overview               mixkit.co asset 50748
+m01.mp4           m01 (Green Corridor)           mixkit.co
+m02.mp4           m02 (Solar Mesh)               mixkit.co
+m03.mp4           m03 (Crash Consensus)          mixkit.co
+m04.mp4           m04 (AI Agents)                mixkit.co
+m05.mp4           m05 (Solar Node)               mixkit.co
+cases.mp4         cases (case file)              mixkit.co
+map.mp4           map (Jaipur map)               mixkit.co asset 4401
+faq.mp4           faq                            mixkit.co asset 4332
+console.mp4       console (control room)         mixkit.co asset 4633
+insights.mp4      insights                       mixkit.co asset 4998
+team.mp4          team                           mixkit.co asset 1606
+terms.mp4         terms & privacy                mixkit.co asset 4231
+explainer.mp4     explainer (4-min film)         mixkit.co asset 2788
+deployment.mp4    deployment (cinematic hero)    mixkit.co asset 52450
+
+16 loops total — exactly one dedicated loop per content page. The landing page (index.html) uses hero.mp4 as its local fallback
+source; if the client's CloudFront URL is set in the CLOUDFRONT_HERO constant,
+that becomes the primary source and hero.mp4 stays as the fallback.
+
+Audio: 11 TTS MP3s in assets/audio/ (local TTS, demo narration + one-button explainer).

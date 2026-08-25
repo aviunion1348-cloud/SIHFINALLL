@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture — SANJAYA</title>
+<link rel="stylesheet" href="doc.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kick">SANJAYA · Engineering documentation</div>
+  <h1>Architecture</h1>
+  <div class="meta">v10.0.0 · 25 Aug 2026 · backend/ + site/ · Go 1.22, stdlib only</div>
+</header>
+
+<nav class="toc">
+  <a href="#overview">Overview</a>
+  <a href="#node">Node</a>
+  <a href="#engine">Go engine</a>
+  <a href="#api">API</a>
+  <a href="#log">Signed log</a>
+  <a href="#site">Website</a>
+  <a href="#build">Build & test</a>
+  <a href="#limits">Limits</a>
+</nav>
+
+<h2 id="overview"><span class="no">01</span>Overview</h2>
+<p>SANJAYA is split into exactly two artefacts that run together:</p>
+<ul>
+  <li><code>backend/</code> — a single Go binary (<code>sanjaya</code>, ≈5 MB static, CGO off) that owns the city model: the 142-node Jaipur graph, the 20 ms priority auction, 3-ring consensus triage, corridor planning (Dijkstra), mesh failover, the agentic dispatcher and the signed append-only logbook. It also serves the site and the HTTP API.</li>
+  <li><code>site/</code> — the public website (this folder). Static HTML/CSS/JS; no build step, no frameworks. It probes <code>/api/health</code> on load: when the engine is up, the console and live pills talk to the real binary; when it is down, every panel degrades to clearly-labelled REPLAY mode.</li>
+</ul>
+<div class="callout"><b>Design rule:</b> the website never fakes engine output. If a number is shown without the engine running, it is either (a) government-published data from <code>js/data.js</code> (cited S1–S15) or (b) labelled "modelled". The engine's outputs always come over HTTP.</div>
+
+<h2 id="node"><span class="no">02</span>The edge node (pilot design)</h2>
+<table>
+  <tr><th>Block</th><th>Part</th><th>Why</th></tr>
+  <tr><td>Compute</td><td>Jetson-class board, INT8 NPU</td><td>60 ms/frame vision pipeline on-device; no cloud round-trip</td></tr>
+  <tr><td>Radio</td><td>LoRa 868 MHz, SF9</td><td>Neighbour heartbeats, relay election, mesh route tables (validated vs LoRa Alliance TS001 [S13])</td></tr>
+  <tr><td>Sensing</td><td>Camera + inductive loop + magnetometer channel</td><td>The three rings of M05 — optical, physical, human</td></tr>
+  <tr><td>Power</td><td>15 W solar + 12 h LiFePO4</td><td>72 h offline endurance (M02); covers Jaipur's worst monsoon week</td></tr>
+  <tr><td>Actuation</td><td>Speaker (Hindi+English PA), strobe controller</td><td>Approach strobe 300 m out (M03), corridor PA holds (M01)</td></tr>
+  <tr><td>Security</td><td>ed25519 key per node, signed heartbeats, signed OTA + revocation</td><td>A lost/stolen node cannot impersonate the mesh</td></tr>
+</table>
+<p>Node BOM ≈ ₹18,000 fully loaded (COTS, current market estimate — stated as such in Terms §3).</p>
+
+<h2 id="engine"><span class="no">03</span>The Go engine (what is actually coded)</h2>
+<table>
+  <tr><th>File</th><th>Owns</th><th>Key behaviour</th></tr>
+  <tr><td><code>main.go</code></td><td>Engine + HTTP server</td><td>10 req/s token bucket, 64 KB body cap, strict CSP, flags <code>-addr -site -seed</code></td></tr>
+  <tr><td><code>graph.go</code></td><td>142-node graph</td><td>Embedded JSON (v3, 173 edges), Dijkstra with Inf-init + reconstruction guards, congestion weights, corridor planning with signal-lock plan</td></tr>
+  <tr><td><code>auction.go</code></td><td>Priority auction</td><td>20 ms settlement cycle; <b>compile-time tier table</b> (T0 routine &lt; T1 VIP &lt; T2 EMS &lt; T3 transplant); 30 s default bid TTL; <code>bids</code> array settles all in one decision</td></tr>
+  <tr><td><code>consensus.go</code></td><td>3-ring triage</td><td>Joint-probability fusion with correlation model (ρ = 0.35), 99.7% dispatch threshold, ≤1.8% false-dispatch cap, Monte-Carlo bound, refusals logged</td></tr>
+  <tr><td><code>corridor.go</code></td><td>Green corridor</td><td>Dijkstra under congestion → route, per-signal lock plan (3 s yellow + PA hold), time saved vs manual baseline</td></tr>
+  <tr><td><code>mesh.go</td><td>Self-healing mesh</td><td>5 s signed heartbeats, 3-beat loss → 1.8 s relay election by battery/load, 72 h offline model</td></tr>
+  <tr><td><code>agents.go</td><td>Agentic dispatch</td><td>4-hospital load balance (SMS/MGH/KHP/DHC), EMS + surgeon + blood-bank paging, ETA projection</td></tr>
+  <tr><td><code>sign.go</code></td><td>ed25519</td><td>Per-entity signing, identity hex, seed file</td></tr>
+  <tr><td><code>logbook.go</code></td><td>Append-only log</td><td>Hash-chained entries, per-sequence verification, tamper-evident</td></tr>
+  <tr><td><code>sanjaya_test.go</code></td><td>Tests</td><td>21 tests: graph, Dijkstra, auction ordering, consensus bounds, corridor invariants, mesh failover, log integrity, API smoke</td></tr>
+</table>
+
+<h2 id="api"><span class="no">04</span>HTTP API (what the console page drives)</h2>
+<table>
+  <tr><th>Endpoint</th><th>Method</th><th>Returns</th></tr>
+  <tr><td><code>/api/health</code></td><td>GET</td><td>{status:"ok"} — used by the site's LIVE/REPLAY probe</td></tr>
+  <tr><td><code>/api/status</code></td><td>GET</td><td>identity, nodes online/total, log_intact, tier_table, version</td></tr>
+  <tr><td><code>/api/corridor</code></td><td>POST {origin, destination, hour}</td><td>node_ids, dist_km, base_min, corridor_min, saved_min, intercepts</td></tr>
+  <tr><td><code>/api/crash</code></td><td>POST {x, y, hour}</td><td>consensus{approved, threshold 0.997, joint, fp_rate, fp_cap}, paged[], plan{crash_node, hospital, route, locks, dispatch}</td></tr>
+  <tr><td><code>/api/auction</code></td><td>POST {tier, requestor, note, expires_s} <i>or</i> {bids:[…]}</td><td>winner, winner_tier, reason (compile-time tier explanation), bids</td></tr>
+  <tr><td><code>/api/verify?seq=N</code></td><td>GET</td><td>{chain, valid, error} — re-verify the signed log up to N</td></tr>
+  <tr><td><code>/api/events</code></td><td>GET</td><td>recent signed events</td></tr>
+  <tr><td><code>/api/graph</code>, <code>/api/agents</code>, <code>/api/mesh</code></td><td>GET</td><td>graph state / dispatcher state / mesh state</td></tr>
+</table>
+
+<h2 id="log"><span class="no">05</span>The signed logbook</h2>
+<p>Every decision (corridor lock, auction settlement, triage verdict, relay promotion, dispatch) is one logbook entry: payload, actor signature, previous-hash, entry-hash. Verification is a single walk: recompute each hash from prev + payload and check each signature. <code>GET /api/verify?seq=N</code> does exactly that and is the RTI mechanism — "why did the system do X at T" answers in seconds with the evidence attached.</p>
+
+<h2 id="site"><span class="no">06</span>The website</h2>
+<ul>
+  <li><b>14 pages</b>, static, no build step: home, modules index, 5 module pages, case file, map, insights, console, FAQ, team, terms.</li>
+  <li><b>Chrome</b> (<code>core.js</b>): nav, footer, per-section background video, generative canvas field, page-wipe transitions, scroll progress, custom cursor, tilt, sound design (<code>fx.js</b> WebAudio — synthesized, no samples), LIVE/REPLAY detection via <code>/api/health</code>.</li>
+  <li><b>Demos</b> (<code>demo-player.js</b>): 75%-page modal, two-act scripted replay (field record → SANJAYA narrator), deep-male voiceover. Path A: pre-baked MP3 clips with the audio clock driving subtitles. Path B (fallback): in-browser TTS with <b>word-level boundary events</b> driving subtitles, so text always matches audio.</li>
+  <li><b>Live mechanisms</b> (<code>sims.js</b>): one interactive, real-logic simulator per module — corridor cascade, mesh failover, vision pipeline, 20 ms auction with a real SHA-256 hash chain (WebCrypto), and the triage state machine with the same error model as the Go engine.</li>
+  <li><b>Insights</b> (<code>charts.js</b>): hand-rolled SVG charts rendered live from <code>data.js</code> (S1–S15 cited data).</li>
+  <li><b>Map</b>: renders <code>graph.js</code> (the exact graph the engine embeds); routes are Dijkstra <b>computed in the browser</b> at click time.</li>
+</ul>
+
+<h2 id="build"><span class="no">07</span>Build, run, test</h2>
+<pre><code># 1. run the engine + site (one command, no dependencies)
+cd backend
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/sanjaya .
+./bin/sanjaya -addr :8080 -site ../site -seed data/seed.hex
+# → open http://localhost:8080  (LIVE pill on, console active)
+
+# 2. tests (21/21)
+cd backend && go test -timeout 30s ./...
+
+# 3. site only (REPLAY mode)
+cd site && python3 -m http.server 8080</code></pre>
+<p>Binary: <code>backend/bin/sanjaya</code>, ≈5 MB, static, Linux/ARM-compatible (CGO off). Identity is derived from <code>data/seed.hex</code>; the shipped seed produces identity <code>b03198934e34…</code>.</p>
+
+<h2 id="limits"><span class="no">08</span>What this is not (yet)</h2>
+<ul>
+  <li>No physical nodes, no real traffic-signal integration, no hospital feeds — pilot scope, not deployed.</li>
+  <li>The vision model's field figures are design assumptions until 90 days of data (named constants in <code>consensus.go</code>).</li>
+  <li>Dijkstra on 142 nodes is O(V²) in the engine — fine at this scale; the mesh route table would move to a proper PQ as the graph grows.</li>
+  <li>No load balancing beyond the single-engine demo; production would shard by sector behind the gateways.</li>
+</ul>
+
+<footer>SANJAYA · SIH 2025 · architecture v10 · generated 25 Aug 2026</footer>
+</div>
+</body>
+</html>

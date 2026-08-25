@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control Room — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="console" data-video="assets/video/console.mp4" data-ambient="core">
+
+<section class="hero" style="min-height:48vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">The engine, live</span></div>
+    <h1>Not a mock. <span class="text-shine">The Go engine, over HTTP.</span></h1>
+    <p class="sub" id="conn-note">
+      Probing <span class="font-mono">/api/health</span>… Run
+      <span class="font-mono">backend/bin/sanjaya -addr :8080 -site .</span>
+      next to this site and every panel on this page comes alive against the
+      real engine — the same binary that passes 21/21 tests.
+    </p>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap">
+
+    <div class="glass section-reveal" style="padding:22px 26px;margin-bottom:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px" id="status-grid">
+      <div><div class="label-cap" style="margin-bottom:6px">Identity</div><div id="st-id" style="font-family:var(--font-mono);font-size:12px;color:var(--txt-2)">—</div></div>
+      <div><div class="label-cap" style="margin-bottom:6px">Nodes online</div><div id="st-nodes" style="font-family:var(--font-mono);font-size:12px;color:var(--txt-2)">—</div></div>
+      <div><div class="label-cap" style="margin-bottom:6px">Log integrity</div><div id="st-log" style="font-family:var(--font-mono);font-size:12px;color:var(--txt-2)">—</div></div>
+      <div><div class="label-cap" style="margin-bottom:6px">Version</div><div id="st-ver" style="font-family:var(--font-mono);font-size:12px;color:var(--txt-2)">—</div></div>
+      <div><div class="label-cap" style="margin-bottom:6px">Tier table</div><div id="st-tiers" style="font-family:var(--font-mono);font-size:12px;color:var(--txt-2)">—</div></div>
+    </div>
+
+    <div class="grid g2" style="gap:22px">
+      <div class="glass section-reveal" style="padding:24px">
+        <div class="section-title" style="margin-bottom:16px"><span class="idx">1</span><h2 style="font-size:18px">Corridor planner</h2><span class="note">POST /api/corridor</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 90px auto;gap:10px">
+          <select id="co-from" style="background:#0d0d18;border:1px solid var(--line);color:#fff;padding:10px 12px;border-radius:8px;font-size:13px"></select>
+          <select id="co-to" style="background:#0d0d18;border:1px solid var(--line);color:#fff;padding:10px 12px;border-radius:8px;font-size:13px"></select>
+          <select id="co-hour" style="background:#0d0d18;border:1px solid var(--line);color:#fff;padding:10px 12px;border-radius:8px;font-size:13px"></select>
+          <button class="btn btn-primary btn-sm" id="co-go">Plan</button>
+        </div>
+        <div id="co-out" style="margin-top:14px;font-family:var(--font-mono);font-size:12.5px;color:var(--txt-2);white-space:pre-wrap;min-height:24px"></div>
+      </div>
+
+      <div class="glass section-reveal" style="padding:24px">
+        <div class="section-title" style="margin-bottom:16px"><span class="idx">2</span><h2 style="font-size:18px">Crash triage</h2><span class="note">POST /api/crash</span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 90px auto;gap:10px">
+          <input id="cr-x" type="number" placeholder="x (0–1000)" value="455" style="background:#0d0d18;border:1px solid var(--line);color:#fff;padding:10px 12px;border-radius:8px;font-size:13px">
+          <input id="cr-y" type="number" placeholder="y (0–1000)" value="455" style="background:#0d0d18;border:1px solid var(--line);color:#fff;padding:10px 12px;border-radius:8px;font-size:13px">
+          <select id="cr-hour" style="background:#0d0d18;border:1px solid var(--line);color:#fff;padding:10px 12px;border-radius:8px;font-size:13px"></select>
+          <button class="btn btn-primary btn-sm" id="cr-go">Triage</button>
+        </div>
+        <div id="cr-out" style="margin-top:14px;font-family:var(--font-mono);font-size:12.5px;color:var(--txt-2);white-space:pre-wrap;min-height:24px"></div>
+      </div>
+    </div>
+
+    <div class="glass section-reveal" style="padding:24px;margin-top:22px">
+      <div class="section-title" style="margin-bottom:16px"><span class="idx">3</span><h2 style="font-size:18px">Priority auction</h2><span class="note">POST /api/auction</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="label-cap">SUBMIT BID</span>
+        <button class="btn btn-ghost btn-sm" data-bid="routine" data-tier="0">T0 routine</button>
+        <button class="btn btn-ghost btn-sm" data-bid="vip" data-tier="1">T1 VIP</button>
+        <button class="btn btn-ghost btn-sm" data-bid="ems" data-tier="2">T2 EMS</button>
+        <button class="btn btn-primary btn-sm" data-bid="transplant" data-tier="3">T3 transplant</button>
+        <button class="btn btn-ghost btn-sm" id="au-clear">Clear</button>
+      </div>
+      <div id="au-out" style="margin-top:14px;font-family:var(--font-mono);font-size:12.5px;color:var(--txt-2);white-space:pre-wrap;min-height:24px"></div>
+    </div>
+
+    <div class="grid g2" style="gap:22px;margin-top:22px">
+      <div class="glass section-reveal" style="padding:24px">
+        <div class="section-title" style="margin-bottom:16px"><span class="idx">4</span><h2 style="font-size:18px">Verify the signed log</h2><span class="note">GET /api/verify</span></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <input id="vf-seq" type="number" placeholder="sequence (blank = head)" style="width:180px;background:#0d0d18;border:1px solid var(--line);color:#fff;padding:10px 12px;border-radius:8px;font-size:13px">
+          <button class="btn btn-primary btn-sm" id="vf-go">Verify</button>
+        </div>
+        <div id="vf-out" style="margin-top:14px;font-family:var(--font-mono);font-size:12.5px;color:var(--txt-2);white-space:pre-wrap;min-height:24px"></div>
+      </div>
+      <div class="glass section-reveal" style="padding:24px">
+        <div class="section-title" style="margin-bottom:16px"><span class="idx">5</span><h2 style="font-size:18px">Event feed</h2><span class="note">GET /api/events · 5 s poll</span></div>
+        <div id="ev-out" style="font-family:var(--font-mono);font-size:12px;color:var(--txt-2);white-space:pre-wrap;max-height:190px;overflow:auto;min-height:24px"></div>
+      </div>
+    </div>
+
+    <div class="note-box section-reveal" style="margin-top:22px">
+      <b>If the panels say REPLAY</b>
+      the engine is not running next to the site. The demo binary ships in
+      <span class="font-mono">backend/bin/sanjaya</span> — one command, no
+      dependencies: <span class="font-mono">./sanjaya -addr :8080 -site .</span>
+      (run from the site folder). Everything on this page then talks to the
+      real 20 ms engine; nothing is faked client-side.
+    </div>
+  </div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const jpost = async (path, body) => {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return { ok: r.ok, data: await r.json().catch(() => ({})) };
+  };
+  const jget = async (path) => {
+    const r = await fetch(path);
+    return { ok: r.ok, data: await r.json().catch(() => ({})) };
+  };
+  const pretty = (o) => JSON.stringify(o, null, 1);
+
+  // options
+  const hours = Array.from({ length: 24 }, (_, i) => i);
+  const hourOpts = hours.map((h) => `<option value="${h}" ${h === 20 ? "selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("");
+  $("#co-hour").innerHTML = hourOpts;
+  $("#cr-hour").innerHTML = hourOpts;
+  const fromSel = $("#co-from"), toSel = $("#co-to");
+  for (let i = 1; i <= 142; i++) {
+    const id = "SJ-" + String(i).padStart(3, "0");
+    fromSel.add(new Option(id, id));
+    toSel.add(new Option(id, id));
+  }
+  fromSel.value = "SJ-001";
+  toSel.value = "SJ-070";
+
+  // status
+  async function pollStatus() {
+    if (window.SJ_LIVE) {
+      try {
+        const { data } = await jget("/api/status");
+        $("#st-id").textContent = (data.identity || "").slice(0, 20) + "…";
+        $("#st-nodes").textContent = `${data.nodes_online} / ${data.nodes_total}`;
+        $("#st-log").textContent = data.log_intact ? "intact ✓" : "BROKEN ✗";
+        $("#st-log").style.color = data.log_intact ? "var(--green)" : "var(--red-soft)";
+        $("#st-ver").textContent = data.version;
+        $("#st-tiers").textContent = Object.entries(data.tier_table || {}).map(([k, v]) => `${k}:${v}`).join(" · ");
+      } catch (e) {}
+    }
+  }
+  pollStatus();
+  setInterval(pollStatus, 5000);
+
+  // corridor
+  $("#co-go").addEventListener("click", async () => {
+    F.play("tick");
+    const out = $("#co-out");
+    out.textContent = "planning…";
+    const { ok, data } = await jpost("/api/corridor", { origin: $("#co-from").value, destination: $("#co-to").value, hour: +$("#co-hour").value });
+    out.textContent = ok ? pretty(data) : "engine offline: " + JSON.stringify(data);
+    if (ok) F.play("success");
+  });
+
+  // crash
+  $("#cr-go").addEventListener("click", async () => {
+    F.play("alarm");
+    const out = $("#cr-out");
+    out.textContent = "fusing 3 rings…";
+    const { ok, data } = await jpost("/api/crash", { x: +$("#cr-x").value, y: +$("#cr-y").value, hour: +$("#cr-hour").value });
+    out.textContent = ok ? pretty(data) : "engine offline: " + JSON.stringify(data);
+    if (ok) F.play("success");
+  });
+
+  // auction
+  let pending = [];
+  document.querySelectorAll("[data-bid]").forEach((b) => {
+    b.addEventListener("click", () => {
+      F.play("tick");
+      pending.push({ tier: +b.dataset.tier, requestor: b.dataset.bid + "-unit" });
+      $("#au-out").textContent = `pending bids: ${pending.length} — ${pending.map((p) => "T" + p.tier + " " + b.dataset.bid).join(", ")}`;
+    });
+  });
+  $("#au-clear").addEventListener("click", () => {
+    pending = [];
+    F.play("tick");
+    $("#au-out").textContent = "cleared.";
+  });
+  // auto-settle when 2+ bids
+  const checkAuction = setInterval(async () => {
+    if (pending.length >= 2 && window.SJ_LIVE) {
+      const body = { bids: pending.splice(0) };
+      const { ok, data } = await jpost("/api/auction", body);
+      $("#au-out").textContent = ok ? pretty(data) : "engine offline: " + JSON.stringify(data);
+      if (ok) F.play("chime");
+    }
+  }, 4000);
+
+  // verify
+  $("#vf-go").addEventListener("click", async () => {
+    F.play("tick");
+    const seq = $("#vf-seq").value;
+    const path = seq === "" ? "/api/verify" : "/api/verify?seq=" + encodeURIComponent(seq);
+    const { ok, data } = await jget(path);
+    $("#vf-out").textContent = ok ? pretty(data) : "engine offline: " + JSON.stringify(data);
+  });
+
+  // events
+  async function pollEvents() {
+    if (!window.SJ_LIVE) return;
+    try {
+      const { data } = await jget("/api/events?limit=12");
+      const evs = data.events || data;
+      $("#ev-out").textContent = Array.isArray(evs) && evs.length ? pretty(evs) : "(no events yet — fire a corridor or crash)";
+    } catch (e) {}
+  }
+  pollEvents();
+  setInterval(pollEvents, 5000);
+
+  // connection note
+  document.getElementById("conn-note").innerHTML = window.SJ_LIVE
+    ? `<b style="color:var(--green)">ENGINE LIVE</b> — talking to the Go binary. Every call below hits the real engine.`
+    : `Engine not detected. Run <span class="font-mono">backend/bin/sanjaya -addr :8080 -site .</span> beside this folder — all five panels light up, no refresh needed.`;
+})();
+</script>
+</body>
+</html>

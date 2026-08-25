@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M01 · Green Corridor Cascade — SANJAYA</title>
+<link rel="stylesheet" href="css/site.css">
+<script src="js/data.js"></script>
+</head>
+<body data-page="m01" data-video="assets/video/m01.mp4" data-ambient="corridor">
+
+<section class="hero" style="min-height:60vh">
+  <div class="wrap">
+    <div class="kicker"><span class="rule"></span><span class="label-cap red">M01 · Module 01 / 05</span></div>
+    <h1>Green Corridor <span class="text-shine">Cascade</span></h1>
+    <p class="sub">
+      A confirmed crash locks a green corridor to the nearest trauma bay in
+      under a second — eight signals, one decision, three sources of truth.
+      Cross-traffic gets a 3-second yellow, not a minute of red. The surgeon
+      is paged before the ambulance moves.
+    </p>
+    <div class="cta-row">
+      <button class="btn btn-primary btn-lg" data-demo="m01">▶ Play demo — narrated replay</button>
+      <a class="btn btn-ghost btn-lg" href="#live">Run the live mechanism</a>
+    </div>
+  </div>
+</section>
+
+<section class="page-pad" style="padding-top:30px">
+  <div class="wrap">
+    <div class="grid g2 mod-hero" style="margin-bottom:60px">
+      <div class="incident section-reveal">
+        <div class="when">14 Aug 2024 · 20:47 · JLN Marg</div>
+        <h3>The Gaurav Tower underpass</h3>
+        <p>
+          A black SUV hydroplaned on a standing-water sheet inside the underpass.
+          Two people died on the spot; fuel leaked across both carriageways. The
+          first ambulance reached SMS Hospital in <b style="color:#fff">16 minutes</b> —
+          past the WHO golden-hour target for pre-hospital trauma care.
+        </p>
+        <div class="src">Source: Times of India Jaipur, 15 Aug 2024 · team case file R11</div>
+      </div>
+      <div class="glass section-reveal" style="padding:28px">
+        <div class="label-cap red" style="margin-bottom:14px">The mechanism</div>
+        <p style="font-size:14.5px;color:var(--txt-2)">
+          On a <b style="color:#fff">0.7 s three-ring consensus</b> (vision +
+          inductive loop + bystander ping), CorridorPlanner locks the eight
+          signals on the fastest route to trauma. Dispatcher pages the trauma
+          bay, blood bank and ER bed-manager <i>before</i> the ambulance rolls.
+          The whole cascade, from impact to locks-confirmed, lands in
+          <b style="color:var(--cyan)">&lt; 2 seconds</b>.
+        </p>
+        <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="tag cyan">0.7 s consensus</span>
+          <span class="tag cyan">8 signals locked</span>
+          <span class="tag cyan">3 s yellow for cross-traffic</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="steps section-reveal" style="margin-bottom:60px">
+      <div class="step"><div class="n">1</div><div><h4>Detect in 0.7 s</h4><p>Vision sees the impact, the loop feels the mass shift, a bystander's hotline ping confirms within a 50 m geofence. Three independent sources, one fused event — no single sensor can hallucinate a dispatch.</p><div class="meta"><span class="tag">confidence ≥ 99.7%</span></div></div></div>
+      <div class="step"><div class="n">2</div><div><h4>Route in 20 ms</h4><p>CorridorPlanner runs Dijkstra over the 142-node Jaipur graph under live congestion weights and picks the fastest route to the nearest trauma-capable hospital — SMS or MG, whichever the clock says.</p><div class="meta"><span class="tag">real graph, real Dijkstra</span></div></div></div>
+      <div class="step"><div class="n">3</div><div><h4>Lock 8 signals</h4><p>Each intersection on the route holds its phase for the ambulance window; cross-traffic gets a 3 s yellow and a PA hold. Locks propagate hop-by-hop over LoRa, 0.3 s per hop.</p><div class="meta"><span class="tag red">signed by CorridorPlanner</span></div></div></div>
+      <div class="step"><div class="n">4</div><div><h4>Page before you move</h4><p>Trauma bay pre-staged, O-type crossmatch on standby, surgeon paged with the corridor ETA, bed-manager queue updated. The hospital is ready before the doors close.</p><div class="meta"><span class="tag cyan">Dispatcher allow-list</span></div></div></div>
+    </div>
+
+    <div id="live">
+      <div class="section-title section-reveal">
+        <span class="idx">LIVE</span>
+        <h2>Run the mechanism yourself</h2>
+        <span class="note">client-side mirror of the Go engine</span>
+      </div>
+      <div class="sim-frame section-reveal" data-sim="corridor">
+        <div class="bar-top">
+          <span class="ttl">M01 · corridor cascade · Gaurav Tower → SMS</span>
+          <div class="st"><span class="live-pill" data-live-pill><span class="dot"></span>ENGINE</span></div>
+        </div>
+        <div class="sim-canvas-wrap"><canvas height="380"></canvas></div>
+        <div class="sim-ctl">
+          <button class="btn btn-primary btn-sm" data-ctl="crash">⚡ Trigger crash (20:47)</button>
+          <button class="btn btn-ghost btn-sm" data-ctl="reset">Reset</button>
+          <span class="label-cap" style="margin-left:auto;align-self:center">watch: consensus → 8 locks → arrival 4:21 (modelled)</span>
+        </div>
+        <div class="sim-log"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="grid g3 section-reveal">
+      <div class="stat"><div class="v">16:00 → <em>4:21</em></div><div class="k">crash-to-trauma, modelled on the 16-min manual run</div></div>
+      <div class="stat"><div class="v">&lt; 8 min</div><div class="k">WHO golden-hour target for pre-hospital trauma [S12]</div></div>
+      <div class="stat"><div class="v">2 paged</div><div class="k">surgeon + blood bank before the ambulance rolls</div></div>
+    </div>
+    <div class="note-box section-reveal" style="margin-top:26px">
+      <b>Honesty note</b>
+      The 4:21 figure is a <i>model</i> of this exact route under corridor phasing, built on the
+      published 16-minute manual response — it is not a measured trial, because the pilot is
+      not yet deployed. The Go engine in <span class="font-mono">backend/</span> computes the same
+      corridor from the real 142-node graph; the console page shows its live output.
+    </div>
+  </div>
+</section>
+
+<script src="js/fx.js"></script>
+<script src="js/core.js"></script>
+<script src="js/demo-player.js"></script>
+<script src="js/sims.js"></script>
+<script>
+document.querySelector("[data-demo=m01]").addEventListener("click", () => window.openDemo("m01"));
+</script>
+</body>
+</html>
